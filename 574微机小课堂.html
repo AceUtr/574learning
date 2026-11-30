@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>574微机小课堂 · ARM Cortex-M4</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --border: #e5e7eb;
+    --text: #1f2937; --muted: #6b7280;
+    --primary: #2563eb; --primary-bg: #eff6ff;
+    --red: #dc2626; --red-bg: #fef2f2;
+    --amber: #d97706; --amber-bg: #fffbeb;
+    --green: #059669; --green-bg: #ecfdf5;
+    --purple: #7c3aed; --purple-bg: #f5f3ff;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #111827; --card: #1f2937; --border: #374151;
+    --text: #f3f4f6; --muted: #9ca3af;
+    --primary: #60a5fa; --primary-bg: #1e3a5f;
+    --red: #f87171; --red-bg: #3f1d1d;
+    --amber: #fbbf24; --amber-bg: #3f2e0e;
+    --green: #34d399; --green-bg: #0e2e22;
+    --purple: #a78bfa; --purple-bg: #2e1e4f;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; transition: background .2s, color .2s; }
+  .topbar { position: sticky; top: 0; z-index: 100; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 10px 20px; flex-wrap: wrap; }
+  .topbar .brand { font-weight: 600; font-size: 16px; white-space: nowrap; }
+  .topbar nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+  .topbar nav button { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: all .15s; }
+  .topbar nav button:hover { background: var(--primary-bg); color: var(--primary); }
+  .topbar nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .theme-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .container { max-width: 920px; margin: 0 auto; padding: 20px; }
+  header.hero { background: var(--primary-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 24px; }
+  header.hero p { margin: 4px 0; color: var(--muted); font-size: 14px; }
+  .stats { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 18px; min-width: 110px; }
+  .stat .num { font-size: 22px; font-weight: 600; color: var(--primary); }
+  .stat .lbl { font-size: 12px; color: var(--muted); }
+  .section { display: none; }
+  .section.active { display: block; }
+  h2.chapter { font-size: 19px; margin: 28px 0 12px; padding: 10px 16px; background: var(--text); color: var(--bg); border-radius: 8px; }
+  h3.sub { font-size: 16px; margin: 20px 0 8px; padding-left: 10px; border-left: 4px solid var(--primary); color: var(--primary); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; margin-right: 6px; font-weight: 600; }
+  .tag.hot { background: var(--red-bg); color: var(--red); }
+  .tag.warn { background: var(--amber-bg); color: var(--amber); }
+  .tag.good { background: var(--green-bg); color: var(--green); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+  th { background: var(--primary-bg); font-weight: 600; }
+  code, .mono { font-family: "SFMono-Regular", Consolas, monospace; background: var(--primary-bg); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .tip { background: var(--amber-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+  .tip b { color: var(--amber); }
+  .original { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--muted); border-radius: 8px; padding: 12px 16px; margin: 10px 0; font-size: 13.5px; color: var(--muted); }
+  .original .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .original p { margin: 6px 0; }
+  .original .src { font-size: 12px; margin-top: 6px; text-align: right; opacity: .7; }
+
+  .quiz-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .quiz-controls select, .quiz-controls button { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .quiz-controls button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .question { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .question .q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .question .q-type { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .q-type.choice { background: var(--primary-bg); color: var(--primary); }
+  .q-type.fill { background: var(--amber-bg); color: var(--amber); }
+  .q-type.judge { background: var(--green-bg); color: var(--green); }
+  .q-type.short { background: var(--purple-bg); color: var(--purple); }
+  .question .q-text { font-size: 15px; margin: 8px 0; font-weight: 500; }
+  .ask-ai { margin-left: auto; font-size: 12px; color: var(--primary); cursor: pointer; border: 1px solid var(--primary); border-radius: 6px; padding: 2px 8px; white-space: nowrap; transition: all .15s; }
+  .ask-ai:hover { background: var(--primary); color: #fff; }
+  .q-options { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .q-options label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 14px; transition: all .15s; }
+  .q-options label:hover { background: var(--primary-bg); }
+  .q-options label.correct { background: var(--green-bg); border-color: var(--green); }
+  .q-options label.wrong { background: var(--red-bg); border-color: var(--red); }
+  .q-options input { margin-top: 3px; }
+  .fill-input { width: 100%; max-width: 360px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--bg); color: var(--text); font-family: Consolas, monospace; }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-top: 10px; }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .answer-reveal { display: none; background: var(--green-bg); border: 1px solid var(--green); border-radius: 8px; padding: 12px 16px; margin-top: 12px; font-size: 14px; }
+  .answer-reveal.show { display: block; }
+  .answer-reveal b { color: var(--green); }
+  .explain { background: var(--bg); border-left: 3px solid var(--primary); border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-size: 13.5px; }
+  .explain b { color: var(--primary); }
+  .feedback { font-weight: 600; font-size: 14px; margin-top: 8px; }
+  .feedback.correct { color: var(--green); }
+  .feedback.wrong { color: var(--red); }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 6px 0 14px; }
+  .progress-bar .fill { height: 100%; background: var(--primary); transition: width .3s; }
+  footer { text-align: center; color: var(--muted); margin: 32px 0; font-size: 13px; }
+  .reset-btn { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+
+  /* ===== 3档学习切换 ===== */
+  .level-bar { position: sticky; top: 58px; z-index: 50; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: var(--shadow); }
+  .level-bar .lbl { font-weight: 600; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .level-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .level-tab { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+  .level-tab:hover { background: var(--primary-bg); color: var(--primary); }
+  .level-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .level-hint { font-size: 12px; color: var(--muted); flex-basis: 100%; margin-top: 2px; }
+
+  /* 详解/精讲卡片 */
+  .detail-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .detail-card h4 { margin: 0 0 4px; font-size: 16px; color: var(--text); }
+  .detail-card .kicker { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .detail-card p { margin: 8px 0; font-size: 14px; }
+  .detail-card .why { background: var(--primary-bg); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+  .detail-card .why b { color: var(--primary); }
+  .detail-card .err { background: var(--red-bg); border-left: 3px solid var(--red); border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 13.5px; }
+  .detail-card .err b { color: var(--red); }
+  .detail-card .example { background: var(--green-bg); border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 14px; }
+  .detail-card .example b { color: var(--green); }
+  .deep-card { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--purple); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .deep-card h4 { margin: 0 0 4px; font-size: 16px; color: var(--purple); }
+  .deep-card .kicker { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .deep-card p, .deep-card li { font-size: 14px; }
+  .deep-card .derive { background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 14px; font-family: "SFMono-Regular", Consolas, monospace; }
+  .deep-card .derive b { color: var(--purple); }
+  .deep-card .original { margin: 10px 0; }
+  .to-quiz { display: inline-block; margin-top: 8px; font-size: 12.5px; color: var(--primary); cursor: pointer; text-decoration: underline; }
+  .to-quiz:hover { opacity: .8; }
+
+  /* ===== 章目标签页 ===== */
+  .ch-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .ch-tab { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+  .ch-tab:hover { background: var(--primary-bg); color: var(--primary); }
+  .ch-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .ch-tab .cnt { font-size: 11px; opacity: .75; margin-left: 3px; }
+  @media print { body { background: #fff; } .topbar, .quiz-controls, .btn { display: none; } .section { display: block !important; } }
+
+  /* ===== 美术 + 动画优化 ===== */
+  :root {
+    --primary-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    --primary-grad-soft: linear-gradient(135deg, rgba(37,99,235,.08) 0%, rgba(124,58,237,.08) 100%);
+    --shadow-md: 0 2px 8px rgba(0,0,0,.07);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+  }
+  /* 品牌名渐变色 */
+  .topbar .brand { background: var(--primary-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: .5px; }
+  /* hero 渐变 + 装饰 */
+  header.hero { background: var(--primary-grad); border: none; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+  header.hero h1 { color: #fff; font-weight: 700; letter-spacing: 1px; text-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  header.hero p { color: rgba(255,255,255,.96); }
+  header.hero::before { content: ''; position: absolute; top: -60px; right: -40px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.12); }
+  header.hero::after { content: ''; position: absolute; bottom: -70px; right: 60px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  header.hero .stat { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(4px); }
+  header.hero .stat .num { color: #fff; }
+  header.hero .stat .lbl { color: rgba(255,255,255,.85); }
+  /* 卡片悬停上浮 */
+  .card, .detail-card, .deep-card, .question, .note-item { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .card:hover, .detail-card:hover, .deep-card:hover, .question:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+  .note-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  /* 章节标题 */
+  h2.chapter { background: var(--primary-grad); color: #fff; box-shadow: var(--shadow-md); }
+  /* 导航按钮动效 */
+  .topbar nav button, .theme-btn, .ch-tab, .level-tab, .note-mode-switch button, .note-btn { transition: all .2s cubic-bezier(.4,0,.2,1); }
+  .topbar nav button:hover, .ch-tab:hover, .level-tab:hover { transform: translateY(-1px); }
+  .topbar nav button.active { box-shadow: 0 2px 8px rgba(37,99,235,.35); }
+  /* 表格行 hover */
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: var(--primary-bg); }
+  /* 统计数字弹入 */
+  .stat .num { transition: transform .2s; }
+  .stat:hover .num { transform: scale(1.1); }
+  /* 按钮统一动效 */
+  .btn, .quiz-controls button, .n-save, .ai-input .send { transition: all .18s; }
+  .btn:hover, .quiz-controls button:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn.primary:hover, .quiz-controls button.primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.4); }
+  /* 卡片进入动画 */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .section.active .card, .section.active .detail-card, .section.active .deep-card, .section.active .question, .section.active .note-item {
+    animation: fadeInUp .4s ease both;
+  }
+  /* 卡片动画错峰 */
+  .section.active .card:nth-child(2), .section.active .question:nth-child(2) { animation-delay: .04s; }
+  .section.active .card:nth-child(3), .section.active .question:nth-child(3) { animation-delay: .08s; }
+  .section.active .card:nth-child(4), .section.active .question:nth-child(4) { animation-delay: .12s; }
+  .section.active .card:nth-child(5), .section.active .question:nth-child(5) { animation-delay: .16s; }
+  .section.active .card:nth-child(6), .section.active .question:nth-child(6) { animation-delay: .2s; }
+  /* hero 内容淡入 */
+  header.hero { animation: fadeInUp .5s ease; }
+  /* AI 悬浮按钮呼吸动效 */
+  @keyframes breathe { 0%, 100% { box-shadow: 0 4px 14px rgba(37,99,235,.35); } 50% { box-shadow: 0 4px 22px rgba(37,99,235,.6); } }
+  .ai-fab { animation: breathe 2.5s ease-in-out infinite; }
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ===== 笔记系统 ===== */
+  .note-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 3px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; transition: all .15s; }
+  .note-btn:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-bg); }
+  .note-btn.has { color: var(--primary); border-color: var(--primary); }
+  .note-btn.has::before { content: '●'; font-size: 8px; color: var(--primary); }
+  .card-note { margin-top: 10px; display: none; }
+  .card-note.open { display: block; }
+  .card-note textarea { width: 100%; min-height: 74px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; background: var(--bg); color: var(--text); resize: vertical; font-family: inherit; line-height: 1.6; }
+  .card-note .n-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .card-note .n-save { border: none; background: var(--primary); color: #fff; padding: 6px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+  .card-note .n-del { border: 1px solid var(--red); background: var(--red-bg); color: var(--red); padding: 6px 14px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+  .card-note .n-hint { font-size: 11.5px; color: var(--muted); }
+  /* 悬浮笔记面板（第二版） */
+  .note-float { position: fixed; top: 0; right: 0; z-index: 350; width: 380px; max-width: 92vw; height: 100vh; background: var(--card); border-left: 1px solid var(--border); box-shadow: -4px 0 20px rgba(0,0,0,.15); transform: translateX(105%); transition: transform .25s ease; display: flex; flex-direction: column; padding: 16px; }
+  .note-float.open { transform: translateX(0); }
+  .note-float h3 { margin: 0 0 4px; font-size: 15px; }
+  .note-float .nf-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .note-float textarea { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; background: var(--bg); color: var(--text); resize: none; font-family: inherit; line-height: 1.6; }
+  .note-float .nf-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .note-float .nf-close { position: absolute; top: 12px; right: 12px; border: 1px solid var(--border); background: var(--card); color: var(--muted); width: 28px; height: 28px; border-radius: 7px; cursor: pointer; }
+  /* 笔记模式切换 */
+  .note-mode-switch { display: inline-flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-left: 10px; }
+  .note-mode-switch button { border: none; background: var(--card); color: var(--muted); padding: 6px 12px; cursor: pointer; font-size: 12px; }
+  .note-mode-switch button.active { background: var(--primary); color: #fff; }
+  /* 汇总页笔记卡片 */
+  .note-item { border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+  .note-item .ni-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .note-item .ni-tag { font-size: 11px; color: var(--primary); background: var(--primary-bg); padding: 2px 8px; border-radius: 5px; }
+  .note-item .ni-time { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .note-item .ni-body { font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .note-item .ni-jump { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--primary); cursor: pointer; text-decoration: underline; }
+
+  /* ===== AI 答疑侧边栏 ===== */
+  .ai-fab { position: fixed; right: 20px; bottom: 24px; z-index: 200; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; transition: transform .15s; }
+  .ai-fab:hover { transform: scale(1.08); }
+  .ai-panel { position: fixed; top: 0; right: 0; z-index: 300; width: 520px; max-width: 94vw; height: 100vh; background: var(--card); border-left: 1px solid var(--border); box-shadow: -4px 0 20px rgba(0,0,0,.12); display: flex; flex-direction: column; transform: translateX(105%); transition: transform .25s ease; }
+  .ai-panel.open { transform: translateX(0); }
+  .ai-resizer { position: absolute; top: 0; left: -4px; width: 8px; height: 100%; cursor: col-resize; z-index: 5; }
+  .ai-resizer::after { content: ''; position: absolute; top: 50%; left: 3px; transform: translateY(-50%); width: 2px; height: 42px; border-radius: 2px; background: var(--border); transition: background .15s; }
+  .ai-resizer:hover::after, .ai-resizer.dragging::after { background: var(--primary); }
+  body.ai-resizing { cursor: col-resize; user-select: none; }
+  body.ai-resizing .ai-panel { transition: none; }
+  .ai-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .ai-head .t { font-weight: 600; font-size: 15px; flex: 1; }
+  .ai-head button { border: 1px solid var(--border); background: var(--card); color: var(--text); width: 30px; height: 30px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+  .ai-head button:hover { background: var(--primary-bg); }
+  .ai-sessions { padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; overflow-x: auto; }
+  .ai-sessions .sess { flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .ai-sessions .sess .sess-del { font-size: 11px; color: var(--muted); line-height: 1; padding: 2px; border-radius: 50%; transition: all .12s; }
+  .ai-sessions .sess .sess-del:hover { color: #fff; background: var(--red); }
+  .ai-sessions .sess.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .ai-sessions .sess.add { background: var(--primary-bg); color: var(--primary); border-style: dashed; }
+  .ai-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 88%; padding: 12px 16px; border-radius: 16px; font-size: 14.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.ai { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .msg.ai .think { color: var(--muted); font-size: 12.5px; border-left: 2px solid var(--border); padding-left: 8px; margin-bottom: 6px; }
+  .msg.err { align-self: flex-start; background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+  .msg .src { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .ai-input { padding: 12px 16px; border-top: 1px solid var(--border); }
+  .ai-input textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; background: var(--bg); color: var(--text); resize: none; height: 52px; font-family: inherit; }
+  .ai-input .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .ai-input .send { flex: 1; border: none; background: var(--primary); color: #fff; padding: 9px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .ai-input .send:disabled { opacity: .5; cursor: not-allowed; }
+  .ai-input .cfg-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 9px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; }
+  .ai-cfg { position: fixed; top: 0; right: 0; z-index: 400; width: 520px; max-width: 94vw; height: 100vh; background: var(--card); border-left: 1px solid var(--border); box-shadow: -4px 0 20px rgba(0,0,0,.15); transform: translateX(105%); transition: transform .25s ease; overflow-y: auto; padding: 20px; }
+  .ai-cfg.open { transform: translateX(0); }
+  .ai-cfg h3 { margin: 0 0 4px; font-size: 16px; }
+  .ai-cfg .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
+  .ai-cfg label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+  .ai-cfg input, .ai-cfg select { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 13.5px; background: var(--bg); color: var(--text); font-family: Consolas, monospace; }
+  .ai-cfg .preset { margin-top: 8px; }
+  .ai-cfg .preset button { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 5px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; margin: 0 6px 6px 0; }
+  .ai-cfg .preset button:hover { background: var(--primary-bg); color: var(--primary); }
+  .ai-cfg .save-btn { width: 100%; margin-top: 18px; border: none; background: var(--primary); color: #fff; padding: 11px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .ai-cfg .note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .ai-cfg .note b { color: var(--amber); }
+  .typing { display: inline-flex; gap: 4px; align-items: center; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2){ animation-delay: .2s; } .typing span:nth-child(3){ animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.25} 40%{opacity:1} }
+  .ai-backdrop { position: fixed; inset: 0; z-index: 290; background: rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .ai-backdrop.show { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">🎓 574微机小课堂</span>
+  <nav id="mainNav"></nav>
+  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</div>
+
+<div class="container">
+  <header class="hero">
+    <h1>574微机小课堂</h1>
+    <p>教材：田辉《微机原理与接口技术（第四版）——基于 ARM Cortex-M》</p>
+    <p>3档递进学习（速记卡 → 知识详解 → 深度精讲）+ 题库 + 真题 + 笔记 + AI答疑 · 进度保存在本机浏览器</p>
+    <div class="stats" id="statsBox"></div>
+  </header>
+
+  <div class="section active" id="sec-learn">
+    <div class="level-bar">
+      <span class="lbl">学习深度：</span>
+      <div class="level-tabs" id="levelTabs"></div>
+      <div class="note-mode-switch" id="noteModeSwitch" title="笔记展示方式">
+        <button data-mode="inline" onclick="switchNoteMode('inline')">笔记·就地</button>
+        <button data-mode="float" onclick="switchNoteMode('float')">笔记·悬浮</button>
+      </div>
+      <div class="level-hint" id="levelHint"></div>
+    </div>
+    <div id="learnContent"></div>
+  </div>
+  <div class="section" id="sec-quiz">
+    <h2 class="chapter">题库练习</h2>
+    <div class="quiz-controls">
+      <button class="primary" onclick="renderQuiz(true)">🔀 随机刷题</button>
+      <select id="quizType" onchange="renderQuiz()">
+        <option value="all">全部题型</option>
+        <option value="choice">选择题</option>
+        <option value="fill">填空题</option>
+        <option value="judge">判断题</option>
+        <option value="short">简答题</option>
+      </select>
+      <button onclick="showWrongBook()">📕 错题本</button>
+      <button class="reset-btn" onclick="resetProgress()">重置进度</button>
+    </div>
+    <div class="ch-tabs" id="quizChTabs"></div>
+    <div class="progress-bar"><div class="fill" id="quizProgress"></div></div>
+    <p style="color:var(--muted); font-size:13px;" id="quizHint"></p>
+    <div id="quizContainer"></div>
+  </div>
+
+  <div class="section" id="sec-exam">
+    <h2 class="chapter">往年真题</h2>
+    <p style="color:var(--muted); font-size:13px;">广州大学《微机原理与接口技术》历年期末真题 · 原卷 MCS-51 单片机方向，部分题目已按当前教材标注解析</p>
+    <div class="ch-tabs" id="examTabs"></div>
+    <div id="examContainer"></div>
+  </div>
+
+  <div class="section" id="sec-note">
+    <h2 class="chapter">我的笔记</h2>
+    <p style="color:var(--muted); font-size:13px;">所有在知识点卡片旁记下的笔记汇总 · 点击可跳回原知识点</p>
+    <div class="quiz-controls" style="margin-bottom:14px;">
+      <button class="reset-btn" onclick="exportNotes()">⬇ 导出笔记</button>
+      <button class="reset-btn" onclick="clearAllNotes()">🗑 清空全部笔记</button>
+    </div>
+    <div id="noteContainer"></div>
+  </div>
+
+  <div class="section" id="sec-wrong">
+    <h2 class="chapter">错题本</h2>
+    <div id="wrongContainer"></div>
+  </div>
+
+  <footer>574微机小课堂 · 仅供学习使用 · 进度保存在本机</footer>
+</div>
+
+<!-- ===== AI 答疑 ===== -->
+<button class="ai-fab" id="aiFab" onclick="toggleAI(true)" title="AI 答疑"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z" fill="#fff"/></svg></button>
+<div class="ai-backdrop" id="aiBackdrop" onclick="toggleAI(false)"></div>
+
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-resizer" id="aiResizer" title="拖动调节宽度"></div>
+  <div class="ai-head">
+    <span class="t">🤖 AI 答疑</span>
+    <button onclick="openAICfg()" title="设置">⚙️</button>
+    <button onclick="newSession()" title="新会话">＋</button>
+    <button onclick="toggleAI(false)" title="关闭">✕</button>
+  </div>
+  <div class="ai-sessions" id="aiSessions"></div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-input">
+    <textarea id="aiInput" placeholder="输入你的问题，比如：什么是寄存器间接寻址？" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI();}"></textarea>
+    <div class="row">
+      <button class="send" id="aiSend" onclick="sendAI()">发送</button>
+      <button class="cfg-btn" onclick="clearSession()" title="清空当前会话">🗑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 悬浮笔记面板（第二版笔记展示方式） -->
+<div class="note-float" id="noteFloat">
+  <button class="nf-close" onclick="closeNoteFloat()">✕</button>
+  <h3>📝 记笔记</h3>
+  <div class="nf-sub" id="noteFloatSub"></div>
+  <textarea id="noteFloatText" placeholder="在这里写下你的笔记..."></textarea>
+  <div class="nf-actions">
+    <button class="n-save" style="border:none;background:var(--primary);color:#fff;padding:8px 18px;border-radius:7px;cursor:pointer;flex:1;" onclick="saveNoteFloat()">保存</button>
+    <button class="n-del" style="border:1px solid var(--red);background:var(--red-bg);color:var(--red);padding:8px 14px;border-radius:7px;cursor:pointer;" onclick="deleteNoteFloat()">删除</button>
+  </div>
+</div>
+
+<div class="ai-cfg" id="aiCfg">
+  <h3>⚙️ AI 模型设置</h3>
+  <p class="sub">配置你的 OpenAI 兼容 API（DeepSeek / 通义 / 智谱 / Moonshot / OpenAI 等）· 已内置田辉版教材知识库，AI 天生懂微机原理</p>
+  <label>接口地址（Base URL）</label>
+  <input id="cfgBase" placeholder="如 https://api.deepseek.com/v1">
+  <label>API Key</label>
+  <input id="cfgKey" type="password" placeholder="sk-...">
+  <label>模型名称</label>
+  <input id="cfgModel" placeholder="如 deepseek-chat">
+  <div class="preset">
+    <button onclick="fillPreset('deepseek')">DeepSeek</button>
+    <button onclick="fillPreset('qwen')">通义千问</button>
+    <button onclick="fillPreset('zhipu')">智谱 GLM</button>
+    <button onclick="fillPreset('moonshot')">Moonshot</button>
+    <button onclick="fillPreset('openai')">OpenAI</button>
+  </div>
+  <label>额外要求（可选，追加在教材知识库之后）</label>
+  <input id="cfgSystem" placeholder="如：请用更口语化的方式讲解，多画图">
+  <button class="save-btn" onclick="saveAICfg()">保存设置</button>
+  <p class="note"><b>隐私说明</b>：API Key 只保存在你本机浏览器（localStorage），请求时直接发送给对应厂商，不会经过任何第三方。分享给同学时，各人的 Key 存在各自浏览器里，互不泄露。对话历史也保存在本机，重启电脑后依然存在。</p>
+</div>
+
+<script>
+const CHAPTERS = [
+  { id:'ch1', name:'第1章 数制编码', short:'第1章' },
+  { id:'ch2', name:'第2章 编程模型', short:'第2章' },
+  { id:'ch3', name:'第3章 指令系统', short:'第3章' },
+  { id:'ch4', name:'第4章 汇编程序', short:'第4章' },
+  { id:'ch5', name:'第5章 存储器', short:'第5章' },
+  { id:'ch6', name:'第6章 总线', short:'第6章' },
+  { id:'ch7', name:'第7章 中断系统', short:'第7章' },
+  { id:'ch8', name:'第8章 接口技术', short:'第8章' },
+];
+
+const QUESTIONS = [
+/* ========== 第1章 数制编码 ========== */
+{ch:'ch1',type:'choice',q:'十进制数 25 对应的二进制数是？',opts:['11001','10101','11010','10011'],ans:0,explain:'25 = 16+8+1 = 11001B。'},
+{ch:'ch1',type:'choice',q:'8 位二进制补码能表示的有符号数范围是？',opts:['-127~+128','-128~+127','-255~+255','0~255'],ans:1,explain:'8 位补码范围 -2⁷~2⁷-1，即 -128~+127。'},
+{ch:'ch1',type:'choice',q:'十进制数 100 对应的十六进制是？',opts:['64H','0AH','100H','3CH'],ans:0,explain:'100 = 6×16 + 4 = 64H。'},
+{ch:'ch1',type:'choice',q:'二进制数 1111 1111 作为无符号数，其十进制值是？',opts:['255','-1','127','256'],ans:0,explain:'8 位全 1 = 255（无符号）。'},
+{ch:'ch1',type:'choice',q:'2 的 32 次方等于多少（对应 Cortex-M4 地址空间）？',opts:['64KB','1MB','4GB','16GB'],ans:2,explain:'2³² = 4GB，是 32 位寻址空间。'},
+{ch:'ch1',type:'fill',q:'十进制数 -4 的 8 位二进制补码是（8位二进制）',ans:'11111100',explain:'4=00000100，取反 11111011，加1 得 11111100。'},
+{ch:'ch1',type:'fill',q:'二进制数 11001001 转换为十六进制（写H结尾）',ans:'C9H',explain:'1100=C，1001=9，即 C9H。'},
+{ch:'ch1',type:'fill',q:'十六进制 3CH 转换为十进制',ans:'60',explain:'3×16+12=60。'},
+{ch:'ch1',type:'fill',q:'2 的 10 次方约等于（用K表示）',ans:'1K',explain:'2¹⁰=1024≈1K。'},
+{ch:'ch1',type:'judge',q:'补码表示法中，0 有两种不同的表示形式。',ans:false,explain:'补码中 0 只有一种表示（全0），这是补码的优点。'},
+{ch:'ch1',type:'judge',q:'ARM 属于 RISC（精简指令集）架构。',ans:true,explain:'ARM 是典型 RISC 架构，定长指令 + Load/Store 结构。'},
+{ch:'ch1',type:'judge',q:'冯·诺依曼结构的特点是程序和数据分开存放在不同存储器中。',ans:false,explain:'冯·诺依曼结构恰恰是程序和数据存放在同一存储器中；分开存放的是哈佛结构。'},
+{ch:'ch1',type:'judge',q:'浮点数比定点数表示范围更大，但运算更复杂。',ans:true,explain:'浮点数用阶码扩大范围，硬件运算更复杂。'},
+{ch:'ch1',type:'short',q:'简述补码相比原码、反码的两个优点。',ans:'① 0 只有一种表示形式；② 减法可以转换为加法运算，硬件只需加法器。',explain:'这是补码被广泛采用的核心原因。'},
+{ch:'ch1',type:'short',q:'什么是冯·诺依曼结构？核心思想是什么？',ans:'程序和数据存放在同一存储器中，CPU 通过取指令、分析、执行循环工作。核心是"存储程序"思想：程序以二进制形式与数据一起存于内存，运行时逐条取出执行。',explain:'冯·诺依曼结构是计算机体系的基础。'},
+{ch:'ch1',type:'short',q:'简述 CISC 和 RISC 的主要区别。',ans:'CISC 指令多、长度可变、功能强、硬件复杂；RISC 指令少、定长、采用 Load/Store 结构（只有 LDR/STR 访存）、便于流水线、硬件简单。x86 是 CISC，ARM 是 RISC。',explain:'RISC vs CISC 是第1章常考概念。'},
+
+/* ========== 第2章 编程模型 ========== */
+{ch:'ch2',type:'choice',q:'Cortex-M4 中，链接寄存器（LR）是哪一个？',opts:['R13','R14','R15','R0'],ans:1,explain:'R14=LR 保存返回地址；R13=SP；R15=PC。'},
+{ch:'ch2',type:'choice',q:'Cortex-M4 读程序计数器 PC 时，得到的是？',opts:['当前指令地址','当前地址+2','当前地址+4','当前地址+8'],ans:2,explain:'流水线导致读 PC 返回当前地址+4。'},
+{ch:'ch2',type:'choice',q:'R13 堆栈指针在 Cortex-M4 中有几个物理寄存器？',opts:['1个','2个','3个','4个'],ans:1,explain:'R13 对应 MSP 和 PSP 两个物理寄存器，同一时间一个可见。'},
+{ch:'ch2',type:'choice',q:'xPSR 中表示"结果为负数"的标志位是？',opts:['Z','C','V','N'],ans:3,explain:'N=负，Z=零，C=进位/借位，V=溢出。'},
+{ch:'ch2',type:'choice',q:'xPSR 中表示"结果为零"的标志位是？',opts:['N','Z','C','V'],ans:1,explain:'Z=1 表示结果为 0。'},
+{ch:'ch2',type:'choice',q:'Cortex-M4 复位后默认处于什么状态？',opts:['特权线程+Thumb','非特权线程+ARM','处理模式+Thumb','特权线程+ARM'],ans:0,explain:'复位后默认特权线程模式+Thumb状态。'},
+{ch:'ch2',type:'choice',q:'PRIMASK 置 1 后，会屏蔽哪些异常？',opts:['所有异常','除NMI和HardFault外所有异常','除NMI外所有异常','只屏蔽外设中断'],ans:1,explain:'PRIMASK 屏蔽除 NMI 和 HardFault 外所有异常。'},
+{ch:'ch2',type:'choice',q:'Cortex-M4 通用寄存器有多少个？',opts:['8个','16个','32个','37个'],ans:1,explain:'Cortex-M4 有 R0-R15 共 16 个通用寄存器（经典 ARM 是 37 个）。'},
+{ch:'ch2',type:'choice',q:'控制堆栈指针选择（MSP/PSP）的寄存器是？',opts:['PRIMASK','CONTROL','FAULTMASK','BASEPRI'],ans:1,explain:'CONTROL[1] 选择 MSP/PSP。'},
+{ch:'ch2',type:'fill',q:'Cortex-M4 的地址空间大小是（GB）',ans:'4GB',explain:'32 位寻址，2³²=4GB。'},
+{ch:'ch2',type:'fill',q:'减法操作中若有借位，C 标志位为（0或1）',ans:'0',explain:'减法时 C 反着：无借位 C=1，有借位 C=0。'},
+{ch:'ch2',type:'fill',q:'xPSR 由 APSR、EPSR 和（填缩写）三部分组成',ans:'IPSR',explain:'xPSR = APSR + EPSR + IPSR。'},
+{ch:'ch2',type:'judge',q:'Cortex-M4 的 R15(PC) 是只读的。',ans:false,explain:'PC 可读写，写 PC 引起跳转。'},
+{ch:'ch2',type:'judge',q:'CONTROL 寄存器第1位用于选择 MSP 或 PSP。',ans:true,explain:'CONTROL[1]=0选MSP，=1选PSP。'},
+{ch:'ch2',type:'judge',q:'Cortex-M4 支持 ARM 指令集和 Thumb 指令集两种状态。',ans:false,explain:'Cortex-M 系列只支持 Thumb 指令，T 位恒为 1。'},
+{ch:'ch2',type:'short',q:'简述 MSP 和 PSP 的区别及适用场景。',ans:'MSP 主栈指针，复位后默认，处理模式（中断）使用；PSP 进程栈指针，仅线程模式。带 OS 时，内核用 MSP，用户任务用 PSP，实现代码隔离。',explain:'双堆栈是 Cortex-M 支持 OS 的关键。'},
+{ch:'ch2',type:'short',q:'小端模式下 0x12345678 存到 0x20000000，各字节如何存放？',ans:'0x20000000存0x78，+1存0x56，+2存0x34，+3存0x12。低字节在低地址。',explain:'小端=低字节低地址。'},
+{ch:'ch2',type:'short',q:'为什么 Cortex-M4 读 PC 得到的是当前地址+4？',ans:'因为处理器采用流水线取指，PC 指向正在取指的指令，与正在执行的指令相差若干字节。Cortex-M4 读 PC 返回当前指令地址+4，这是流水线特性和兼容经典 ARM 的结果。',explain:'流水线是理解 PC+4 的关键。'},
+
+/* ========== 第3章 指令系统 ========== */
+{ch:'ch3',type:'choice',q:'指令 MOV R0,#0x08 源操作数寻址方式？',opts:['寄存器直接','立即寻址','寄存器间接','基址变址'],ans:1,explain:'带 # 的立即数，立即寻址。'},
+{ch:'ch3',type:'choice',q:'指令 LDR R0,[R1] 的寻址方式？',opts:['寄存器直接','立即寻址','寄存器间接','基址变址'],ans:2,explain:'寄存器存地址，用[]括起，寄存器间接寻址。'},
+{ch:'ch3',type:'choice',q:'指令 LDR R0,[R1,#4] 的寻址方式？',opts:['寄存器间接','基址变址','立即寻址','多寄存器'],ans:1,explain:'基址 R1 + 偏移 #4，基址变址寻址。'},
+{ch:'ch3',type:'choice',q:'算术右移指令是？',opts:['LSL','LSR','ASR','ROR'],ans:2,explain:'ASR 补符号位，LSR 补 0，LSL 左移，ROR 循环右移。'},
+{ch:'ch3',type:'choice',q:'逻辑左移一位相当于？',opts:['无符号数÷2','无符号数×2','有符号数÷2','不变'],ans:1,explain:'左移1位=乘以2。'},
+{ch:'ch3',type:'choice',q:'把寄存器值取反后传送用？',opts:['MOV','MVN','NEG','EOR'],ans:1,explain:'MVN=取反传送（Move Not）。'},
+{ch:'ch3',type:'choice',q:'Load/Store 结构下访问内存的正确指令是？',opts:['ADD R0,[R1]','LDR R0,[R1]','MOV R0,[R1]','SUB R0,[R1]'],ans:1,explain:'只有 LDR/STR 能访存。'},
+{ch:'ch3',type:'choice',q:'带链接的子程序调用指令是？',opts:['B','BX','BL','BLX'],ans:2,explain:'BL 把返回地址存入 LR。'},
+{ch:'ch3',type:'choice',q:'把 16 位立即数送到寄存器高半字的指令是？',opts:['MOVW','MOVT','MVN','LDR'],ans:1,explain:'MOVT 送高半字，MOVW 送低半字并清零高半字。'},
+{ch:'ch3',type:'choice',q:'多寄存器加载指令 LDM 中，IA 后缀表示？',opts:['每次传送后地址减','每次传送后地址增','地址不变','先减后传送'],ans:1,explain:'IA=Increment After，每次传送后地址递增。'},
+{ch:'ch3',type:'choice',q:'比较两个数并更新标志位，常用指令是？',opts:['CMP','MOV','ADD','AND'],ans:0,explain:'CMP 比较，结果只更新标志位不保存。'},
+{ch:'ch3',type:'fill',q:'指令 ADD R0,R1,R2 中 R2 的寻址方式是',ans:'寄存器直接寻址',explain:'操作数直接是寄存器。'},
+{ch:'ch3',type:'fill',q:'执行 MOVS 会影响哪些标志位（写N/Z/C/V）',ans:'NZCV',explain:'带 S 后缀更新 N/Z/C/V。'},
+{ch:'ch3',type:'fill',q:'MOV R2, R0, LSL #3 相当于 R2 = R0 ×（填数字）',ans:'8',explain:'左移3位=乘以2³=8。'},
+{ch:'ch3',type:'judge',q:'ARM 数据处理指令可以直接对内存操作数运算。',ans:false,explain:'Load/Store 结构，运算只能在寄存器中。'},
+{ch:'ch3',type:'judge',q:'LSR 和 ASR 的区别在于右移时补的位不同。',ans:true,explain:'LSR 补0，ASR 补符号位。'},
+{ch:'ch3',type:'judge',q:'所有 ARM 指令都可以加条件后缀（如 BEQ、ADDNE）。',ans:false,explain:'并非所有指令都能条件执行，但绝大多数可加条件后缀。'},
+{ch:'ch3',type:'short',q:'为什么 ARM 采用 Load/Store 结构？好处是什么？',ans:'RISC 设计，只有 LDR/STR 访存，运算在寄存器中进行。好处：简化指令、缩短周期、便于流水线。',explain:'Load/Store 是 RISC 核心特征。'},
+{ch:'ch3',type:'short',q:'写出把 0x12345678 加载到 R0 的方法（用 MOVW/MOVT）。',ans:'MOVW R0,#0x5678（低16位，高半字清零）；MOVT R0,#0x1234（高16位）。两条配合完成32位加载。',explain:'Thumb 指令无法一次装下32位立即数。'},
+{ch:'ch3',type:'short',q:'寄存器间接寻址和基址变址寻址有什么区别？',ans:'寄存器间接寻址：寄存器内容是操作数地址，如 LDR R0,[R1]。基址变址寻址：基址寄存器 + 偏移量形成有效地址，如 LDR R0,[R1,#4]。寄存器间接可看作偏移为0的基址变址。',explain:'两者都用于访存，区别在有无偏移。'},
+
+/* ========== 第4章 汇编程序 ========== */
+{ch:'ch4',type:'choice',q:'汇编程序中，定义常量的伪指令是？',opts:['AREA','EQU','DCD','SPACE'],ans:1,explain:'EQU 定义常量，AREA 定义段，DCD 定义字，SPACE 分配内存。'},
+{ch:'ch4',type:'choice',q:'汇编程序的基本组织单位是？',opts:['函数','段','模块','文件'],ans:1,explain:'以段为单位组织代码，分代码段和数据段。'},
+{ch:'ch4',type:'choice',q:'子程序调用指令 BL 执行后，返回地址保存在？',opts:['R0','LR','SP','PC'],ans:1,explain:'BL 把返回地址存入 LR(R14)。'},
+{ch:'ch4',type:'choice',q:'子程序返回通常用什么指令？',opts:['BX LR','BL','B','BX R0'],ans:0,explain:'BX LR 把 LR 送 PC 实现返回。'},
+{ch:'ch4',type:'choice',q:'AAPCS 标准中，前 4 个函数参数通过哪些寄存器传递？',opts:['R0-R3','R4-R7','R8-R11','R0-R15'],ans:0,explain:'前4个参数用 R0-R3，返回值用 R0。'},
+{ch:'ch4',type:'choice',q:'定义数据字（32位）的伪指令是？',opts:['DCD','DCB','SPACE','EQU'],ans:0,explain:'DCD 定义字（4字节），DCB 定义字节。'},
+{ch:'ch4',type:'fill',q:'汇编程序中，标记程序入口的伪指令是',ans:'ENTRY',explain:'ENTRY 标记程序入口点。'},
+{ch:'ch4',type:'fill',q:'声明一个段的伪指令是',ans:'AREA',explain:'AREA 声明段，如 AREA Init, CODE。'},
+{ch:'ch4',type:'judge',q:'一个汇编程序至少应该有一个代码段。',ans:true,explain:'程序至少需要一个代码段存放执行代码。'},
+{ch:'ch4',type:'judge',q:'汇编程序中，数据段和代码段的相对位置在链接后一定保持不变。',ans:false,explain:'链接器会重新安排段的位置，源程序中段顺序与映像文件顺序一般不同。'},
+{ch:'ch4',type:'short',q:'汇编程序分哪些段？各段的作用是什么？',ans:'分代码段和数据段。代码段存放执行代码，数据段存放运行时需要的数据。程序至少有一个代码段，较长时可分多个段，链接时形成可执行映像。',explain:'段是汇编程序的基本单位。'},
+{ch:'ch4',type:'short',q:'简述子程序调用和返回的机制。',ans:'调用用 BL，硬件把下一条指令地址存入 LR，然后跳转到子程序；返回用 BX LR，把 LR 内容送入 PC 即可返回调用点继续执行。',explain:'与 R14(LR) 的用途呼应。'},
+{ch:'ch4',type:'short',q:'C 语言和汇编互调时，返回值通过哪个寄存器传递？',ans:'返回值通过 R0 传递（AAPCS 约定）。',explain:'AAPCS 规定返回值用 R0。'},
+
+/* ========== 第5章 存储器 ========== */
+{ch:'ch5',type:'choice',q:'断电后信息会丢失的存储器是？',opts:['ROM','RAM','EPROM','Flash'],ans:1,explain:'RAM 是易失性存储器，断电丢数据。'},
+{ch:'ch5',type:'choice',q:'需要定时刷新的存储器是？',opts:['SRAM','DRAM','ROM','EEPROM'],ans:1,explain:'DRAM 用电容存储，漏电需刷新。'},
+{ch:'ch5',type:'choice',q:'通常用作高速缓冲（cache）的存储器是？',opts:['DRAM','SRAM','ROM','NAND flash'],ans:1,explain:'SRAM 速度快，作 cache；DRAM 作主存。'},
+{ch:'ch5',type:'choice',q:'断电后信息不丢失的存储器统称？',opts:['易失性存储器','非易失性存储器','随机存储器','动态存储器'],ans:1,explain:'ROM/Flash 是非易失性存储器。'},
+{ch:'ch5',type:'choice',q:'STM32 存储器映射中，SRAM 区的起始地址是？',opts:['0x00000000','0x20000000','0x40000000','0xE0000000'],ans:1,explain:'SRAM 区 0x20000000 起；代码区 0x00000000。'},
+{ch:'ch5',type:'choice',q:'STM32 片上外设区地址范围是？',opts:['0x20000000起','0x40000000起','0x60000000起','0x80000000起'],ans:1,explain:'片上外设区 0x40000000~0x5FFFFFFF。'},
+{ch:'ch5',type:'choice',q:'NOR flash 和 NAND flash 的区别主要在于？',opts:['容量','接口和访问方式','电压','封装'],ans:1,explain:'NOR 带 SRAM 接口可随机读、可片上执行；NAND 容量大、按块访问、需 ECC。'},
+{ch:'ch5',type:'choice',q:'位带（bit-banding）的作用是？',opts:['扩大容量','实现对单个位的原子读写','加快速度','加密'],ans:1,explain:'位带把每个位映射到别名区一个字，实现位原子操作。'},
+{ch:'ch5',type:'fill',q:'SRAM 位带别名区的起始地址是',ans:'0x22000000',explain:'SRAM 位带区 0x20000000，别名区 0x22000000 起。'},
+{ch:'ch5',type:'fill',q:'外设位带别名区的起始地址是',ans:'0x42000000',explain:'外设位带区 0x40000000，别名区 0x42000000 起。'},
+{ch:'ch5',type:'judge',q:'SRAM 不需要刷新，DRAM 需要定时刷新。',ans:true,explain:'SRAM 用触发器，DRAM 用电容，后者需刷新。'},
+{ch:'ch5',type:'judge',q:'EEPROM 断电后数据会丢失。',ans:false,explain:'EEPROM 是非易失性存储器，断电保留。'},
+{ch:'ch5',type:'judge',q:'ARM 采用存储器映射 I/O（统一编址），外设寄存器映射到内存地址空间。',ans:true,explain:'ARM 用统一编址，访问外设就是访问特定内存地址。'},
+{ch:'ch5',type:'short',q:'简述 SRAM 和 DRAM 的主要区别。',ans:'SRAM 用 MOS 触发器存储，速度快、不需刷新，但集成度低、功耗大，作 cache；DRAM 用电容存储，需定时刷新，集成度高、成本低，作主存。',explain:'速度/刷新/集成度是核心区别。'},
+{ch:'ch5',type:'short',q:'什么是位带（bit-banding）操作？',ans:'把位带区（SRAM 和外设各 1MB）的每个位映射到别名区的一个字，通过读写别名区的字实现对单个位的原子读写，无需读-改-写。',explain:'位带是 ARM 特有特性。'},
+{ch:'ch5',type:'short',q:'STM32 的 4GB 地址空间分哪几个主要块？',ans:'代码区(0x00000000)、SRAM区(0x20000000)、片上外设区(0x40000000)、外部RAM区(0x60000000)、外部外设区(0xA0000000)、系统区(0xE0000000)。每块512MB。',explain:'存储器映射是第5章重点。'},
+
+/* ========== 第6章 总线 ========== */
+{ch:'ch6',type:'choice',q:'AMBA 总线规范由哪家公司提出？',opts:['Intel','ARM','TI','ST'],ans:1,explain:'AMBA 由 ARM 公司提出，是片内互联总线标准。'},
+{ch:'ch6',type:'choice',q:'AMBA 中连接低速外设的总线是？',opts:['AHB','ASB','APB','AXI'],ans:2,explain:'APB 低功耗、接口简单，连接外设。'},
+{ch:'ch6',type:'choice',q:'SPI 总线有几根信号线？',opts:['2根','3根','4根','5根'],ans:2,explain:'SPI 四线：SCLK、MOSI、MISO、SS。'},
+{ch:'ch6',type:'choice',q:'I²C 总线有几根信号线？',opts:['2根','3根','4根','5根'],ans:0,explain:'I²C 两线：SDA 数据、SCL 时钟。'},
+{ch:'ch6',type:'choice',q:'SPI 总线的从设备选择信号是？',opts:['SCLK','MOSI','MISO','SS'],ans:3,explain:'SS 片选，低电平有效。'},
+{ch:'ch6',type:'choice',q:'I²C 总线中，主设备发出多少位设备地址？',opts:['4位','7位','8位','16位'],ans:1,explain:'I²C 发出 7 位地址 + 1 位读写命令。'},
+{ch:'ch6',type:'choice',q:'I²C 起始信号的判定条件是？',opts:['SCL高时SDA上升沿','SCL高时SDA下降沿','SCL低时SDA下降沿','任意'],ans:1,explain:'SCL 高电平期间 SDA 下降沿=起始，上升沿=停止。'},
+{ch:'ch6',type:'choice',q:'SPI 相比 I²C 的主要缺点是？',opts:['速度慢','缺乏流控和应答机制','线太多','不能全双工'],ans:1,explain:'SPI 缺乏流控和应答机制，限制其适应性。'},
+{ch:'ch6',type:'choice',q:'I²C 每收完一个字节，在第几个时钟回 ACK？',opts:['第8个','第9个','第1个','第16个'],ans:1,explain:'第 9 个时钟由接收方回低电平 ACK。'},
+{ch:'ch6',type:'choice',q:'I²C 的多主机仲裁依靠什么特性实现？',opts:['优先级寄存器','线与（OC/OD）','仲裁器芯片','软件协议'],ans:1,explain:'靠 SDA 的线与特性，发1方检测到0而退出。'},
+{ch:'ch6',type:'fill',q:'SPI 中主设备到从设备的数据线是',ans:'MOSI',explain:'MOSI=Master Out Slave In。'},
+{ch:'ch6',type:'fill',q:'SPI 中从设备到主设备的数据线是',ans:'MISO',explain:'MISO=Master In Slave Out。'},
+{ch:'ch6',type:'fill',q:'AMBA 3 中新增的高性能总线是',ans:'AXI',explain:'AXI=Advanced eXtensible Interface。'},
+{ch:'ch6',type:'judge',q:'SPI 总线需要地址信息来选择从设备。',ans:false,explain:'SPI 靠 SS 片选信号选择从设备，不需要地址。'},
+{ch:'ch6',type:'judge',q:'I²C 总线支持多主机仲裁。',ans:true,explain:'I²C 靠线与特性支持多主机。'},
+{ch:'ch6',type:'judge',q:'SPI 是半双工总线，I²C 是全双工总线。',ans:false,explain:'恰恰相反：SPI 全双工，I²C 半双工（一根 SDA 双向）。'},
+{ch:'ch6',type:'short',q:'对比 SPI 和 I²C 总线（线数、地址、应答、速度）。',ans:'SPI 4线（SCLK/MOSI/MISO/SS），无地址靠片选，无ACK，全双工速度快；I²C 2线（SDA/SCL），有7位地址，有ACK应答，半双工较慢但支持多主机。',explain:'两者对比是高频简答题。'},
+{ch:'ch6',type:'short',q:'简述 I²C 总线的起始和停止信号如何定义。',ans:'SCL 为高电平期间，SDA 的下降沿定义为起始信号，上升沿定义为停止信号。数据、地址、应答位均在 SCL 低电平时变化。',explain:'时序是 I²C 的关键考点。'},
+
+/* ========== 第7章 中断系统 ========== */
+{ch:'ch7',type:'choice',q:'Cortex-M 异常向量表中，复位异常的向量地址偏移是？',opts:['0x00','0x04','0x08','0x0C'],ans:1,explain:'复位在 0x04，0x00 存 MSP 初值。'},
+{ch:'ch7',type:'choice',q:'Cortex-M4 复位时，地址 0x00 处存放的是？',opts:['复位入口','主栈指针MSP初值','NMI入口','向量表'],ans:1,explain:'0x00 存 MSP 初值，0x04 存复位处理程序入口。'},
+{ch:'ch7',type:'choice',q:'优先级最高的异常是？',opts:['NMI','HardFault','复位RESET','SysTick'],ans:2,explain:'复位优先级 -3 最高，NMI -2，HardFault -1。'},
+{ch:'ch7',type:'choice',q:'NMI 的优先级数值是？',opts:['-1','-2','-3','0'],ans:1,explain:'NMI=-2，HardFault=-1，复位=-3。'},
+{ch:'ch7',type:'choice',q:'HardFault 的向量地址偏移是？',opts:['0x04','0x08','0x0C','0x10'],ans:2,explain:'HardFault 在 0x0C。'},
+{ch:'ch7',type:'choice',q:'SysTick 系统节拍中断的向量地址偏移是？',opts:['0x38','0x3C','0x40','0x2C'],ans:1,explain:'SysTick 在 0x3C，PendSV 在 0x38。'},
+{ch:'ch7',type:'choice',q:'Cortex-M4 支持多少个外部中断（IRQ）？',opts:['16个','32个','240个','256个'],ans:2,explain:'Cortex-M4 支持 240 个外部中断 #0~#239。'},
+{ch:'ch7',type:'choice',q:'编号 1~15 的异常属于？',opts:['外部中断','系统异常','软件中断','外设中断'],ans:1,explain:'1~15 是系统异常（内核），16 及以上是外部中断。'},
+{ch:'ch7',type:'choice',q:'Cortex-M 中断优先级，数值与优先级的关系是？',opts:['数值越大越高','数值越小越高','无关','随机'],ans:1,explain:'数值越小优先级越高，0x00 最高。'},
+{ch:'ch7',type:'choice',q:'负责管理外部中断的控制器是？',opts:['DMA','NVIC','EXTI','GPIO'],ans:1,explain:'NVIC=嵌套向量中断控制器。'},
+{ch:'ch7',type:'choice',q:'Cortex-M 中断响应时，硬件自动压入堆栈的寄存器包括？',opts:['仅 PC','xPSR、PC、LR、R12、R3-R0','仅 LR 和 PC','所有通用寄存器'],ans:1,explain:'硬件自动压入 xPSR、PC、LR、R12、R3-R0，共 8 个寄存器（R3-R0 是4个），无需手动保护现场。'},
+{ch:'ch7',type:'fill',q:'Cortex-M 复位向量地址偏移是',ans:'0x04',explain:'复位向量在 0x04。'},
+{ch:'ch7',type:'fill',q:'SysTick 向量地址偏移是',ans:'0x3C',explain:'SysTick 在 0x3C。'},
+{ch:'ch7',type:'fill',q:'复位后所有中断默认状态是（填：禁止/使能）',ans:'禁止',explain:'复位后所有中断被禁止，需手动使能。'},
+{ch:'ch7',type:'fill',q:'STM32 复位后所有中断优先级默认值为',ans:'0',explain:'复位后优先级默认为 0。'},
+{ch:'ch7',type:'judge',q:'Cortex-M 的中断响应（入栈、出栈）由软件手动完成。',ans:false,explain:'Cortex-M 入栈/出栈由硬件自动完成，无需手动 PUSH/POP。'},
+{ch:'ch7',type:'judge',q:'复位异常的优先级是不可编程的，固定为最高。',ans:true,explain:'复位(-3)、NMI(-2)、HardFault(-1) 优先级固定不可编程。'},
+{ch:'ch7',type:'judge',q:'外部中断的优先级数值越小，优先级越低。',ans:false,explain:'数值越小优先级越高。'},
+{ch:'ch7',type:'short',q:'简述 Cortex-M 的中断响应过程。',ans:'① 入栈：硬件自动把 xPSR、PC、LR、R12、R3-R0 共8个寄存器压入堆栈；② 取向量：从向量表取中断服务程序入口送 PC；③ 出栈：服务程序结束，硬件自动弹出寄存器恢复现场。',explain:'三步：入栈、取向量、出栈。'},
+{ch:'ch7',type:'short',q:'Cortex-M 异常类型分哪两类？编号如何划分？',ans:'分系统异常和外部中断两类。编号 1~15 是系统异常（复位、NMI、HardFault、SVCall、PendSV、SysTick 等），编号 16 及以上是外部中断 IRQ，由 NVIC 管理。',explain:'异常分类是基本概念。'},
+{ch:'ch7',type:'short',q:'使用一个中断前，需要完成哪些初始化步骤？',ans:'① 设置中断优先级（可选）；② 使能外设中触发该中断的中断源；③ 使能 NVIC 中的中断。复位后中断默认禁止。',explain:'三步初始化是重点。'},
+{ch:'ch7',type:'short',q:'为什么 Cortex-M 复位向量在 0x04 而不是 0x00？',ans:'因为 0x00 存放的是主堆栈指针 MSP 的初始值，0x04 存放复位处理程序的入口地址。复位时先取 MSP 初值，再跳到复位处理程序。',explain:'与 51 复位在 0x00 不同。'},
+
+/* ========== 第8章 接口技术 ========== */
+{ch:'ch8',type:'choice',q:'I/O 端口编址方式中，ARM 采用哪种？',opts:['独立编址','统一编址（存储器映射）','混合编址','都不对'],ans:1,explain:'ARM 用存储器映射 I/O（统一编址），x86 用独立编址。'},
+{ch:'ch8',type:'choice',q:'串行通信中，数据只能单向传送的方式是？',opts:['单工','半双工','全双工','双向'],ans:0,explain:'单工只允许固定方向传送。'},
+{ch:'ch8',type:'choice',q:'半双工通信的特点是？',opts:['同时双向','只能单向','双向但不能同时','只能收'],ans:2,explain:'半双工可双向但只能交替进行。'},
+{ch:'ch8',type:'choice',q:'全双工通信使用几个信道？',opts:['1个','2个','3个','4个'],ans:1,explain:'全双工用两个信道，两个方向同时传送。'},
+{ch:'ch8',type:'choice',q:'STM32 GPIO 的推挽输出模式对应参数是？',opts:['GPIO_OType_PP','GPIO_OType_OD','GPIO_Mode_IN','GPIO_PuPd_UP'],ans:0,explain:'PP=Push-Pull 推挽，OD=开漏。'},
+{ch:'ch8',type:'choice',q:'定时器中，用于改变计时精度的部件是？',opts:['计数器','预分频器','比较器','寄存器'],ans:1,explain:'预分频器分频，改变计时精度和长度。'},
+{ch:'ch8',type:'choice',q:'n 位 D/A 转换器的分辨率是？',opts:['1/(2ⁿ-1)','1/2ⁿ','2ⁿ-1','n'],ans:0,explain:'分辨率 = 1/(2ⁿ-1)。'},
+{ch:'ch8',type:'choice',q:'4 位 DAC 的分辨率约为？',opts:['6.67%','25%','50%','1%'],ans:0,explain:'1/(2⁴-1)=1/15≈6.67%。'},
+{ch:'ch8',type:'choice',q:'逐次逼近式 ADC 相比计数式 ADC 的优点是？',opts:['结构简单','转换速度快','精度高','成本低'],ans:1,explain:'逐次逼近用对分搜索，速度远快于计数式。'},
+{ch:'ch8',type:'choice',q:'计数式 ADC 的主要缺点是？',opts:['精度低','速度慢','结构复杂','功耗大'],ans:1,explain:'计数式速度慢，模拟电压大时更慢。'},
+{ch:'ch8',type:'choice',q:'STM32F407 有多少个定时器？',opts:['4个','8个','14个','16个'],ans:2,explain:'STM32F407 有 14 个定时器。'},
+{ch:'ch8',type:'choice',q:'基本定时器 TIM6/TIM7 的主要功能是？',opts:['PWM输出','驱动DAC、定时','编码器','捕获'],ans:1,explain:'基本定时器功能简单：定时 + 驱动 DAC。'},
+{ch:'ch8',type:'fill',q:'D/A 转换器输出电压与输入数字量的关系是（填：成正比/成反比）',ans:'成正比',explain:'V₀ ∝ 数字量 D。'},
+{ch:'ch8',type:'fill',q:'串行通信双方必须约定的参数是',ans:'波特率',explain:'速率需双方约定波特率。'},
+{ch:'ch8',type:'fill',q:'逐次逼近式 ADC 的核心部件是（填英文缩写）',ans:'SAR',explain:'SAR=逐次逼近寄存器，用对分搜索。'},
+{ch:'ch8',type:'judge',q:'并行通信速度快但成本高，适合近距离；串行通信速度慢但适合远距离。',ans:true,explain:'这是并行 vs 串行的核心区别。'},
+{ch:'ch8',type:'judge',q:'ARM 采用独立编址方式访问 I/O 端口。',ans:false,explain:'ARM 用统一编址（存储器映射），x86 才用独立编址。'},
+{ch:'ch8',type:'judge',q:'定时器去掉内部时钟、改接外部时钟输入后，就变成了计数器。',ans:true,explain:'定时器用内部时钟，计数器用外部时钟，本质相同。'},
+{ch:'ch8',type:'short',q:'简述并行通信和串行通信的区别及适用场景。',ans:'并行：多位数同时通过多条线传送，速度快、成本高、适合近距离；串行：一位一位通过一对线传送，速度慢、成本低、适合远距离。',explain:'速度与成本是权衡点。'},
+{ch:'ch8',type:'short',q:'D/A 转换器的分辨率如何定义？',ans:'分辨率是数字量最低位变化1时，输出模拟量的增量与满量程的比值，等于 1/(2ⁿ-1)。工程上直接用 DAC 的位数表示（如 8 位、12 位）。',explain:'分辨率公式是常考计算点。'},
+{ch:'ch8',type:'short',q:'简述逐次逼近式 ADC 的工作原理。',ans:'SAR 用对分搜索法产生数字量：先取满量程一半（10000000B）试探，与模拟输入比较决定保留或清除最高位，再逐次确定次高位直到最低位，转换完成。速度远快于计数式。',explain:'对分搜索是核心思想。'},
+{ch:'ch8',type:'short',q:'定时器的一般构成包括哪些部件？',ans:'包括时钟源、预分频器、计数器、时间常数寄存器（TCR）。预分频器改变计时精度，计数器从 TCR 取初值计数，溢出产生超时信号并自动重装载。',explain:'定时器原理是第8章重点。'},
+
+/* ========== 扩充题 ========== */
+/* 第1章 */
+{ch:'ch1',type:'choice',q:'十进制数 0.5 转换为二进制是？',opts:['0.1','0.01','0.101','1.0'],ans:0,explain:'0.5×2=1.0，取整数1，得0.1B。'},
+{ch:'ch1',type:'choice',q:'八进制数 17 对应的二进制是？',opts:['1111','111','10001','1110'],ans:0,explain:'1=001, 7=111，合起来 001111=1111B。'},
+{ch:'ch1',type:'choice',q:'下列哪个是二进制数 1010B 的十六进制表示？',opts:['AH','10H','AH（A=1010）','BH'],ans:0,explain:'1010=A，故为 AH。'},
+{ch:'ch1',type:'fill',q:'十六进制数 FFH 对应的十进制是',ans:'255',explain:'15×16+15=255。'},
+{ch:'ch1',type:'fill',q:'8 位二进制无符号数的最大值（十进制）',ans:'255',explain:'2⁸-1=255。'},
+{ch:'ch1',type:'judge',q:'二进制小数 0.1B 等于十进制的 0.5。',ans:true,explain:'0.1B = 1×2⁻¹ = 0.5。'},
+{ch:'ch1',type:'judge',q:'原码和反码都能用 0 表示正数，且 0 都只有一种表示。',ans:false,explain:'原码和反码中 0 有两种表示（+0 和 -0），只有补码 0 唯一。'},
+{ch:'ch1',type:'short',q:'简述定点数与浮点数的区别。',ans:'定点数小数点位置固定，表示范围小、精度有限但运算简单；浮点数采用尾数×基数指数形式（类似科学计数法），表示范围大、精度高但运算复杂。',explain:'两者的权衡是范围与复杂度。'},
+
+/* 第2章 */
+{ch:'ch2',type:'choice',q:'Cortex-M4 执行子程序调用 BL 时，返回地址自动保存在？',opts:['R13(SP)','R14(LR)','R15(PC)','R0'],ans:1,explain:'BL 把下一条指令地址存入 LR（R14）。'},
+{ch:'ch2',type:'choice',q:'xPSR 中 V 标志位表示？',opts:['结果为负','结果为零','溢出','进位'],ans:2,explain:'V=溢出（Overflow）。'},
+{ch:'ch2',type:'choice',q:'FAULTMASK 置 1 后，能屏蔽哪些异常？',opts:['所有异常','除NMI外所有异常（含HardFault）','除NMI和HardFault外','只屏蔽外设中断'],ans:1,explain:'FAULTMASK 连 HardFault 也屏蔽，只留 NMI。'},
+{ch:'ch2',type:'choice',q:'BASEPRI 寄存器的作用是？',opts:['屏蔽所有中断','屏蔽优先级低于阈值的异常','设置最高优先级','选择堆栈'],ans:1,explain:'BASEPRI 屏蔽优先级数值大于（即优先级低于）某阈值的异常。'},
+{ch:'ch2',type:'fill',q:'Cortex-M4 的堆栈指针 R13 有两个物理寄存器，分别是 MSP 和（填缩写）',ans:'PSP',explain:'MSP 主栈指针，PSP 进程栈指针。'},
+{ch:'ch2',type:'fill',q:'Cortex-M4 只执行 Thumb 指令集，该状态由 EPSR 中的（填缩写）位指示',ans:'T',explain:'EPSR 的 T 位指示 Thumb 状态。'},
+{ch:'ch2',type:'judge',q:'Cortex-M4 复位后默认使用 PSP（进程栈指针）。',ans:false,explain:'复位后默认使用 MSP（主栈指针），不是 PSP。'},
+{ch:'ch2',type:'judge',q:'处理模式（Handler mode）始终使用 MSP 作为堆栈指针。',ans:true,explain:'异常处理模式固定用 MSP。'},
+{ch:'ch2',type:'short',q:'简述 Cortex-M4 的 MSP 和 PSP 两个堆栈指针的作用及选择方式。',ans:'MSP 主栈指针供异常处理和复位后默认使用；PSP 进程栈指针供应用程序线程使用，实现系统与应用隔离。通过 CONTROL 寄存器的 SPSEL 位选择线程模式使用哪个栈。',explain:'双栈是 Cortex-M 支持操作系统的基础。'},
+
+/* 第3章 */
+{ch:'ch3',type:'choice',q:'指令 MOV R0, R1, LSL #2 中 R1 的寻址方式是？',opts:['寄存器直接','寄存器移位','立即','寄存器间接'],ans:1,explain:'R1 左移2位后作为操作数，是寄存器移位寻址。'},
+{ch:'ch3',type:'choice',q:'指令 LDR R0, [R1, #8]! 中的感叹号表示？',opts:['立即数','写回（更新基址）','无意义','逻辑非'],ans:1,explain:'! 表示写回，操作后 R1 更新为 R1+8。'},
+{ch:'ch3',type:'choice',q:'下列哪条指令用于读取程序存储器（查表）？',opts:['LDR','STR','MOVC','MOV'],ans:2,explain:'在传统 51 中 MOVC 查表；ARM 中对应 LDR 从 Flash 取数。此题考察对查表概念的理解。'},
+{ch:'ch3',type:'choice',q:'执行 MOV R0, #0 后，若要更新 Z 标志位，应使用？',opts:['MOV R0,#0','MOVS R0,#0','MOVZ R0,#0','MOVZ R0'],ans:1,explain:'加 S 后缀（MOVS）才更新标志位。'},
+{ch:'ch3',type:'choice',q:'BIC 指令的作用是？',opts:['按位与','按位或','位清除','按位异或'],ans:2,explain:'BIC 把指定位清 0（Bit Clear）。'},
+{ch:'ch3',type:'fill',q:'ARM 中唯一能访问内存的指令是 LDR 和（填指令名）',ans:'STR',explain:'Load/Store 结构，LDR 读、STR 写。'},
+{ch:'ch3',type:'fill',q:'指令 CMP R0, R1 实际执行的是（填运算名）运算，但不保存结果',ans:'减法',explain:'CMP 做减法只更新标志位，结果丢弃。'},
+{ch:'ch3',type:'fill',q:'算术右移指令的助记符是（填3字母缩写）',ans:'ASR',explain:'ASR 算术右移，补符号位。'},
+{ch:'ch3',type:'judge',q:'ARM 的 LDR/STR 指令可以使用寄存器间接寻址和基址变址寻址。',ans:true,explain:'访存指令支持寄存器间接、基址变址、多寄存器等寻址。'},
+{ch:'ch3',type:'judge',q:'ARM 中 ADD 指令可以直接对一个内存地址的内容进行加法。',ans:false,explain:'ARM 是 Load/Store 结构，运算只能在寄存器中，不能直接操作内存。'},
+{ch:'ch3',type:'short',q:'为什么 ARM 被称为 Load/Store 结构？',ans:'因为 ARM 的运算类指令（如 ADD）只能在寄存器之间操作，不能直接访问内存；要访问内存必须先用 LDR 把数据加载到寄存器、用 STR 把结果存回内存。这是 RISC 精简指令集的核心特征。',explain:'理解这一点就理解了 RISC 的本质。'},
+
+/* 第4章 */
+{ch:'ch4',type:'choice',q:'ARM 汇编中，定义代码段的伪指令是？',opts:['AREA','EQU','DCD','ENTRY'],ans:0,explain:'AREA 定义段（CODE/DATA），ENTRY 指定入口。'},
+{ch:'ch4',type:'choice',q:'用于分配存储空间但不初始化的伪指令是？',opts:['DCD','SPACE','EQU','DCB'],ans:1,explain:'SPACE 分配空间不赋值，DCD 分配并赋字值。'},
+{ch:'ch4',type:'choice',q:'AAPCS 中，函数返回值放在哪个寄存器？',opts:['R0','R1','R13','R15'],ans:0,explain:'返回值放 R0。'},
+{ch:'ch4',type:'choice',q:'子程序返回通常使用哪条指令？',opts:['B','BL','BX LR','CMP'],ans:2,explain:'BX LR 把 LR（返回地址）写回 PC，实现返回。'},
+{ch:'ch4',type:'fill',q:'ARM 汇编中标记源程序入口的伪指令是',ans:'ENTRY',explain:'ENTRY 指定入口点。'},
+{ch:'ch4',type:'fill',q:'AAPCS 中，前4个参数依次通过 R0、R1、R2 和（填寄存器名）传递',ans:'R3',explain:'前4参数 R0-R3。'},
+{ch:'ch4',type:'judge',q:'ARM 汇编程序中，数据段（DATA）和代码段（CODE）必须分开放在不同段中。',ans:false,explain:'可以放一起，但通常分开更清晰；至少需要一个代码段。'},
+{ch:'ch4',type:'short',q:'简述 BL 指令和 B 指令的区别。',ans:'B 是普通跳转，只改变 PC；BL 是带链接跳转，跳转前把返回地址（下一条指令地址）保存到 LR，用于子程序调用，配合 BX LR 返回。',explain:'BL=带链接，是子程序调用的关键。'},
+
+/* 第5章 */
+{ch:'ch5',type:'choice',q:'下列哪种存储器断电后数据不丢失？',opts:['SRAM','DRAM','Flash','都是易失的'],ans:2,explain:'Flash 是非易失存储器，SRAM/DRAM 都是易失的。'},
+{ch:'ch5',type:'choice',q:'需要定时刷新才能保持数据的存储器是？',opts:['SRAM','DRAM','ROM','Flash'],ans:1,explain:'DRAM 靠电容存储，需刷新。'},
+{ch:'ch5',type:'choice',q:'通常用作 CPU 高速缓存（cache）的存储器是？',opts:['DRAM','SRAM','Flash','硬盘'],ans:1,explain:'SRAM 快，作 cache。'},
+{ch:'ch5',type:'choice',q:'STM32F407 的片内 SRAM 起始地址是？',opts:['0x00000000','0x20000000','0x40000000','0xE0000000'],ans:1,explain:'SRAM 区起始 0x20000000。'},
+{ch:'ch5',type:'choice',q:'32KB 存储器需要多少根地址线？',opts:['5根','10根','15根','16根'],ans:2,explain:'32K=2¹⁵，需 15 根地址线。'},
+{ch:'ch5',type:'fill',q:'外设位带别名区的起始地址是（十六进制）',ans:'0x42000000',explain:'外设别名区 0x42000000，SRAM 别名区 0x22000000。'},
+{ch:'ch5',type:'fill',q:'64KB 存储器需要（填数字）根地址线',ans:'16',explain:'64K=2¹⁶，需 16 根。'},
+{ch:'ch5',type:'judge',q:'EEPROM 可以通过电信号擦除和改写。',ans:true,explain:'EEPROM 是电擦除可编程只读存储器。'},
+{ch:'ch5',type:'short',q:'简述 SRAM 和 DRAM 的主要区别。',ans:'SRAM 用触发器存储，速度快、不需要刷新、集成度低、成本高，用于 cache；DRAM 用电容存储，速度慢、需要定时刷新、集成度高、成本低，用于主存。',explain:'要不要刷新 + 速度 + 成本是核心区别。'},
+
+/* 第6章 */
+{ch:'ch6',type:'choice',q:'SPI 总线有几根信号线？',opts:['2','3','4','5'],ans:2,explain:'SCLK、MOSI、MISO、SS 共 4 根。'},
+{ch:'ch6',type:'choice',q:'I²C 总线有几根信号线？',opts:['2','3','4','5'],ans:0,explain:'SDA、SCL 共 2 根。'},
+{ch:'ch6',type:'choice',q:'AMBA 总线中，用于连接慢速外设的是？',opts:['AHB','APB','ASB','AXI'],ans:1,explain:'APB 低功耗，连慢速外设。'},
+{ch:'ch6',type:'choice',q:'SPI 中用于主机选中从机的信号线是？',opts:['SCLK','MOSI','MISO','SS'],ans:3,explain:'SS（片选）选中从机。'},
+{ch:'ch6',type:'choice',q:'I²C 的从机地址通常是几位？',opts:['4位','7位','8位','16位'],ans:1,explain:'I²C 标准 7 位地址（另有 10 位扩展）。'},
+{ch:'ch6',type:'fill',q:'I²C 总线的两根信号线是 SDA 和（填缩写）',ans:'SCL',explain:'SDA 数据线，SCL 时钟线。'},
+{ch:'ch6',type:'fill',q:'SPI 总线中，主机发送数据给从机使用的信号线是（填缩写）',ans:'MOSI',explain:'MOSI=Master Out Slave In。'},
+{ch:'ch6',type:'judge',q:'SPI 总线有应答（ACK）机制，保证数据可靠传输。',ans:false,explain:'SPI 无应答机制，I²C 才有 ACK。'},
+{ch:'ch6',type:'judge',q:'I²C 总线支持多主机，通过仲裁解决总线冲突。',ans:true,explain:'I²C 开漏结构支持多主机仲裁。'},
+{ch:'ch6',type:'short',q:'简述 SPI 和 I²C 的主要区别。',ans:'SPI 4 线、全双工、速度快、无地址靠片选、无应答、通常单主机；I²C 2 线、半双工、速度慢、有7位地址、有ACK应答、支持多主机仲裁。',explain:'线数、双工、地址、应答、速度是五大区别。'},
+
+/* 第7章 */
+{ch:'ch7',type:'choice',q:'Cortex-M 复位向量存放在哪个地址？',opts:['0x00','0x04','0x08','0x0C'],ans:1,explain:'复位向量在 0x04，0x00 存 MSP 初值。'},
+{ch:'ch7',type:'choice',q:'SysTick 定时器的异常编号是？',opts:['11','14','15','16'],ans:2,explain:'SysTick 编号 15，向量地址 0x3C。'},
+{ch:'ch7',type:'choice',q:'HardFault 异常的优先级是？',opts:['-3','-2','-1','0'],ans:2,explain:'HardFault 优先级固定 -1。'},
+{ch:'ch7',type:'choice',q:'Cortex-M 中断入栈时，硬件自动压入多少个寄存器？',opts:['4个','6个','8个','16个'],ans:2,explain:'压入 xPSR、PC、LR、R12、R3-R0 共 8 个。'},
+{ch:'ch7',type:'choice',q:'优先级数值 3 和 1 相比，谁的优先级更高？',opts:['3','1','一样','无法比较'],ans:1,explain:'数值越小优先级越高，1 比 3 高。'},
+{ch:'ch7',type:'choice',q:'SVC（Supervisor Call）异常主要用于？',opts:['定时','系统调用','硬件错误','外部中断'],ans:1,explain:'SVC 用于系统调用，请求操作系统服务。'},
+{ch:'ch7',type:'choice',q:'PendSV 异常在嵌入式 OS 中的典型用途是？',opts:['定时器','上下文切换','外部中断','复位'],ans:1,explain:'PendSV 用于 OS 的上下文切换，优先级常设最低。'},
+{ch:'ch7',type:'fill',q:'NMI 异常的向量地址是（十六进制）',ans:'0x08',explain:'NMI 编号2，向量 2×4=0x08。'},
+{ch:'ch7',type:'fill',q:'外部中断 IRQ 的向量地址从（十六进制）开始',ans:'0x40',explain:'IRQ 编号从16开始，16×4=0x40。'},
+{ch:'ch7',type:'judge',q:'Cortex-M 的复位、NMI、HardFault 优先级是固定的，不可编程。',ans:true,explain:'这三个异常优先级固定为负值，不可改。'},
+{ch:'ch7',type:'judge',q:'中断优先级数值越大，优先级越高。',ans:false,explain:'数值越小优先级越高。'},
+{ch:'ch7',type:'short',q:'简述 Cortex-M 中断响应的完整过程。',ans:'① 入栈：硬件自动把 xPSR、PC、LR、R12、R3-R0 共 8 个寄存器压入当前堆栈；② 取向量：根据异常编号从向量表取中断服务程序入口地址，更新 PC；③ 执行中断服务程序；④ 出栈返回：恢复 8 个寄存器，继续执行被打断的程序。',explain:'三步核心：入栈、取向量、出栈。'},
+{ch:'ch7',type:'short',q:'Cortex-M 复位向量为什么在 0x04 而不是 0x00？',ans:'因为 0x00000000 存放的是 MSP 主栈指针的初始值，处理器复位时先从 0x00 读取栈指针、从 0x04 读取复位向量（复位服务程序入口地址）。这是 Cortex-M 与传统 51 的重要区别。',explain:'0x00 存栈指针，0x04 存复位向量。'},
+
+/* 第8章 */
+{ch:'ch8',type:'choice',q:'STM32 的 USART 属于什么通信方式？',opts:['并行同步','串行同步','串行异步','并行异步'],ans:2,explain:'USART 是通用同步/异步收发器，最常用异步串行。'},
+{ch:'ch8',type:'choice',q:'下列哪种 A/D 转换速度最快？',opts:['计数式','双积分式','逐次逼近式','都是'],ans:2,explain:'逐次逼近（SAR）用对分搜索，速度远快于计数式。'},
+{ch:'ch8',type:'choice',q:'8 位 DAC 满量程 5V 时，数字量 0xFF 对应输出电压约为？',opts:['5V','4.98V','2.5V','0V'],ans:1,explain:'5×(255/255)=5V，但按分辨率 5×255/255=5V；实际 0xFF=255 对应满量程 5V（近似 4.98V 若按 2ⁿ-1=255 计算 5×(255/256) 情况视教材）。'},
+{ch:'ch8',type:'choice',q:'GPIO 的开漏输出模式需要外接什么才能输出高电平？',opts:['上拉电阻','下拉电阻','电容','电感'],ans:0,explain:'开漏输出只能拉低，需外接上拉电阻才能输出高电平。'},
+{ch:'ch8',type:'choice',q:'串行通信中，波特率 9600 表示每秒传送多少个 bit？',opts:['960','9600','96000','8'],ans:1,explain:'波特率=每秒 bit 数，9600 baud = 9600 bit/s。'},
+{ch:'ch8',type:'fill',q:'A/D 转换的四个步骤依次是采样、保持、量化和（填2字）',ans:'编码',explain:'采样→保持→量化→编码。'},
+{ch:'ch8',type:'fill',q:'全双工通信需要（填数字）个信道',ans:'2',explain:'全双工两个方向同时，需 2 个信道。'},
+{ch:'ch8',type:'judge',q:'推挽输出模式可以主动输出高电平和低电平。',ans:true,explain:'推挽可主动输出高低电平，驱动能力强。'},
+{ch:'ch8',type:'judge',q:'异步串行通信中，收发双方需要共享时钟信号线。',ans:false,explain:'异步通信不共享时钟，靠约定波特率 + 起始位同步。'},
+{ch:'ch8',type:'short',q:'简述 D/A 转换器分辨率与位数、满量程的关系。',ans:'分辨率 = 满量程/(2ⁿ-1)，n 为位数。位数越多，分辨率越高（相邻输出间隔越小），输出越精细。8 位满量程 5V 的分辨率约 19.6mV。',explain:'分辨率公式 + 位数关系是必考。'},
+];
+
+/* ================= 速记卡数据 ================= */
+/* ================= 往年真题数据 ================= */
+const EXAMS = [
+{ id:'exam1', name:'2016-17 A 卷', year:'2016-2017 学年第一学期', note:'MCS-51 单片机方向', qs:[
+  {type:'choice', q:'8051 复位后，程序计数器 PC 的值是？', opts:['0000H','0003H','FFFFH','00FFH'], ans:0, explain:'复位后 PC=0000H，从程序存储器起始地址开始执行。', ch:'第2章'},
+  {type:'choice', q:'8051 片内 RAM 中，既可位寻址又可字节寻址的单元是？', opts:['00H~07H','20H~2FH','30H~7FH','80H~FFH'], ans:1, explain:'位寻址区 20H~2FH 既可位寻址又可字节寻址。', ch:'第5章'},
+  {type:'choice', q:'要响应外部中断0和定时器T1，IE 寄存器的值应为？', opts:['89H','81H','8AH','88H'], ans:0, explain:'EA=1、EX0=1、ET1=1，即 1000 1001B=89H。', ch:'第7章'},
+  {type:'choice', q:'ADC0809 是几通道几位的 A/D 转换器？', opts:['8通道8位','4通道8位','8通道12位','16通道8位'], ans:0, explain:'ADC0809 是 8 通道 8 位逐次逼近式 A/D。', ch:'第8章'},
+  {type:'choice', q:'8051 的堆栈指针 SP 复位后的值是？', opts:['00H','07H','08H','FFH'], ans:1, explain:'复位后 SP=07H，从 08H 开始入栈。', ch:'第2章'},
+  {type:'choice', q:'8051 复位后所有并行口 P0~P3 的锁存器值是？', opts:['00H','0FFH','07H','不定'], ans:1, explain:'复位后并行口锁存器为 0FFH（全1）。', ch:'第8章'},
+  {type:'choice', q:'T1 定时器的中断入口地址是？', opts:['0003H','000BH','0013H','001BH'], ans:3, explain:'T1 入口地址 001BH。', ch:'第7章'},
+  {type:'choice', q:'PUSH 指令执行后，SP 如何变化？', opts:['减1','加1','不变','减2'], ans:1, explain:'PUSH 时 SP 先加 1 再写入。', ch:'第3章'},
+  {type:'choice', q:'下列哪项中断标志硬件不能自动清除？', opts:['串口发送TI','定时器T0溢出','定时器T1溢出','边沿触发外部中断'], ans:0, explain:'串口 TI 标志需软件清零。', ch:'第7章'},
+  {type:'choice', q:'串行通信中"波特率"指？', opts:['每秒传送的bit数','每秒传送的字节数','每秒传送的字符数','时钟频率'], ans:0, explain:'波特率=每秒 bit 数。', ch:'第8章'},
+  {type:'fill', q:'8 位二进制补码能表示的范围是', ans:'-128~+127', explain:'补码范围 -2⁷~2⁷-1。', ch:'第1章'},
+  {type:'fill', q:'8051 片内 RAM 位寻址区的地址范围是', ans:'20H~2FH', explain:'位寻址区 20H~2FH。', ch:'第5章'},
+  {type:'fill', q:'外部程序存储器最大可扩展的容量是', ans:'64KB', explain:'16 根地址线，2¹⁶=64KB。', ch:'第5章'},
+  {type:'fill', q:'27C256（32KB）存储器需要多少根地址线', ans:'15', explain:'32K=2¹⁵，需 15 根。', ch:'第5章'},
+  {type:'fill', q:'指令 MOV 20H, #20H 中，源操作数#20H的寻址方式是', ans:'立即寻址', explain:'带 # 是立即寻址。', ch:'第3章'},
+  {type:'fill', q:'串行口波特率倍增位 SMOD 位于哪个寄存器', ans:'PCON', explain:'SMOD 在 PCON 寄存器中。', ch:'第8章'},
+  {type:'judge', q:'8051 是哈佛结构，程序存储器和数据存储器分开编址。', ans:true, explain:'8051 采用哈佛结构，ROM 和 RAM 分开。', ch:'第2章'},
+  {type:'judge', q:'定时器方式2是 8 位自动重装载方式。', ans:true, explain:'方式2 为 8 位自动重装。', ch:'第8章'},
+  {type:'short', q:'8051 中断入口地址能否任意设定？为什么？', ans:'不能。中断入口地址是硬件固定的（如 INT0 在 0003H、T0 在 000BH 等），由硬件在响应中断时自动转到对应入口，不能由程序员任意指定。', explain:'中断向量地址固定是硬件决定的。', ch:'第7章'},
+  {type:'short', q:'为什么中断入口地址处通常要放一条跳转指令？', ans:'因为相邻两个中断入口地址之间只隔 8 个字节（如 0003H 到 000BH），放不下完整的中断服务程序，所以入口处放一条 LJMP 跳转到实际服务程序处。', explain:'8 字节空间限制。', ch:'第7章'},
+  {type:'short', q:'12MHz 晶振下，定时器方式2（8位自动重装）最大定时时间是多少？', ans:'256×1μs=256μs。机器周期=12/fosc=1μs，方式2 计数 256 次。', explain:'方式2 最大定时 256μs。', ch:'第8章'},
+  {type:'short', q:'动态扫描 8 位数码管、要求 50Hz 刷新，每位显示多长时间？', ans:'20ms/8=2.5ms。50Hz 周期 20ms，8 位轮流显示，每位 2.5ms。', explain:'扫描频率与每位时间。', ch:'第8章'},
+]},
+{ id:'exam2', name:'2016-17 B 卷', year:'2016-2017 学年第一学期', note:'MCS-51 单片机方向', qs:[
+  {type:'choice', q:'8051 复位后 SP 的值为？', opts:['00H','07H','08H','0FFH'], ans:1, explain:'复位后 SP=07H。', ch:'第2章'},
+  {type:'choice', q:'8051 特殊功能寄存器（SFR）区地址范围是？', opts:['00H~1FH','20H~2FH','30H~7FH','80H~FFH'], ans:3, explain:'SFR 区 80H~FFH，只能直接寻址。', ch:'第5章'},
+  {type:'choice', q:'下列哪条指令是非法的？', opts:['MOV A,R1','PUSH R1','MOV A,@R0','ADD A,R1'], ans:1, explain:'PUSH/POP 只能操作直接寻址单元，PUSH R1 非法。', ch:'第3章'},
+  {type:'choice', q:'T0 定时器的中断入口地址是？', opts:['0003H','000BH','0013H','001BH'], ans:1, explain:'T0 入口地址 000BH。', ch:'第7章'},
+  {type:'choice', q:'共阴极数码管显示数字"1"的字型码是？', opts:['06H','5BH','3FH','66H'], ans:0, explain:'共阴极"1"=06H（b、c 段亮）。', ch:'第8章'},
+  {type:'choice', q:'8051 复位后各并行口 P0~P3 锁存器值为？', opts:['00H','0FFH','07H','不定'], ans:1, explain:'复位后为 0FFH。', ch:'第8章'},
+  {type:'fill', q:'二进制补码中，8 位补码范围是', ans:'-128~+127', explain:'补码范围。', ch:'第1章'},
+  {type:'fill', q:'8051 片内 RAM 位寻址区地址范围是', ans:'20H~2FH', explain:'位寻址区。', ch:'第5章'},
+  {type:'fill', q:'方式2（8位自动重装）定时器最大定时时间是（12MHz晶振）', ans:'256μs', explain:'256×1μs=256μs。', ch:'第8章'},
+  {type:'fill', q:'外部程序存储器最大容量是', ans:'64KB', explain:'16 根地址线。', ch:'第5章'},
+  {type:'fill', q:'MOVC 指令用于访问什么存储器', ans:'程序存储器(ROM)', explain:'MOVC 查表，访问 ROM。', ch:'第3章'},
+  {type:'judge', q:'8051 的 MOVX 指令用于访问外部数据存储器。', ans:true, explain:'MOVX 访问外部 RAM。', ch:'第3章'},
+  {type:'judge', q:'定时器和计数器的区别在于计数脉冲来源不同。', ans:true, explain:'定时用内部时钟，计数用外部脉冲。', ch:'第8章'},
+  {type:'short', q:'简述定时器与计数器的主要区别。', ans:'定时器计数脉冲来自内部时钟（fosc 12 分频），定时时间确定；计数器计数脉冲来自外部引脚 T0/T1，时间不确定。定时用于定时采样、扫描，计数用于统计外部脉冲数。', explain:'核心区别在计数脉冲来源。', ch:'第8章'},
+  {type:'short', q:'8051 的 SBUF 读写为什么用同一地址却不会冲突？', ans:'SBUF 读写都是地址 99H，但物理上是两个寄存器：写操作访问发送缓冲器，读操作访问接收缓冲器，靠读写操作区分，不会冲突。', explain:'物理上是两个寄存器。', ch:'第8章'},
+  {type:'short', q:'简述中断嵌套的条件。', ans:'只有高优先级中断能打断低优先级中断；同级或低优先级中断不能嵌套。需配合 IP 寄存器设置优先级，且 EA 和对应中断允许位要打开。', explain:'优先级是嵌套的前提。', ch:'第7章'},
+  {type:'short', q:'共阴极数码管动态扫描时，为什么需要刷新？', ans:'动态扫描是轮流点亮各位，靠人眼视觉暂留形成连续显示；若刷新频率过低会闪烁，所以需足够高的扫描频率（如 50Hz 以上）。', explain:'视觉暂留原理。', ch:'第8章'},
+]},
+{ id:'exam3', name:'2017-18 卷', year:'2017-2018 学年第一学期', note:'MCS-51 单片机方向（含答案）', qs:[
+  {type:'choice', q:'8051 的片内数据存储器（RAM）容量是？', opts:['64B','128B','256B','4KB'], ans:1, explain:'标准 8051 片内 RAM 128 字节（含 SFR 128 字节）。', ch:'第5章'},
+  {type:'choice', q:'8051 程序存储器最大寻址空间是？', opts:['4KB','8KB','64KB','128KB'], ans:2, explain:'16 位地址，64KB。', ch:'第5章'},
+  {type:'choice', q:'下列寄存器中，8051 中用于程序状态字的是？', opts:['PSW','SP','PC','DPTR'], ans:0, explain:'PSW 程序状态字，含 CY/AC/OV/P 标志。', ch:'第2章'},
+  {type:'choice', q:'8051 的 DPTR 是几位的寄存器？', opts:['8位','16位','32位','4位'], ans:1, explain:'DPTR 是 16 位数据指针，由 DPH、DPL 组成。', ch:'第2章'},
+  {type:'choice', q:'串行口工作方式1的数据格式是？', opts:['10位（1起始+8数据+1停止）','8位','11位','9位'], ans:0, explain:'方式1 是 10 位异步收发。', ch:'第8章'},
+  {type:'fill', q:'8051 的 5 个中断源中，优先级最低的是', ans:'串行口', explain:'串行口自然优先级最低。', ch:'第7章'},
+  {type:'fill', q:'串行口中断入口地址是', ans:'0023H', explain:'串行口入口 0023H。', ch:'第7章'},
+  {type:'fill', q:'外部中断1（INT1）的中断入口地址是', ans:'0013H', explain:'INT1 入口 0013H。', ch:'第7章'},
+  {type:'fill', q:'8051 定时器方式1是几位计数方式', ans:'16', explain:'方式1 为 16 位。', ch:'第8章'},
+  {type:'judge', q:'8051 的 MOVC 指令用于访问外部数据存储器。', ans:false, explain:'MOVC 访问程序存储器 ROM，MOVX 才访问外部 RAM。', ch:'第3章'},
+  {type:'judge', q:'8051 复位后 PC=0000H，程序从这里开始执行。', ans:true, explain:'复位后 PC=0000H。', ch:'第2章'},
+  {type:'short', q:'简述 8051 定时器方式0、1、2 的区别。', ans:'方式0：13 位计数；方式1：16 位计数；方式2：8 位自动重装载。方式2 无需软件重装初值，精度高，常用作波特率发生器。', explain:'三种方式的位数区别。', ch:'第8章'},
+  {type:'short', q:'定时 50ms（12MHz、方式1）如何计算初值？', ans:'机器周期 1μs，50ms=50000 个计数。初值=65536-50000=15536=3CB0H，故 TH0=3CH、TL0=0B0H。', explain:'初值=2ⁿ-定时时间/机器周期。', ch:'第8章'},
+  {type:'short', q:'简述串行口发送中断标志 TI 为何需软件清除。', ans:'TI 在发送完一帧后由硬件置 1，但硬件不会自动清除，需软件（CLR TI 或读 SBUF）清除，否则会误以为一直处于发送完成状态，无法进行下一次发送判断。', explain:'TI 需软件清。', ch:'第8章'},
+]},
+{ id:'exam4', name:'2018-19 B 卷', year:'2018-2019 学年第一学期', note:'MCS-51 单片机方向（含答案）', qs:[
+  {type:'choice', q:'8051 复位后 PC 和 SP 的值分别是？', opts:['0000H 和 07H','0000H 和 00H','FFFFH 和 07H','0000H 和 0FFH'], ans:0, explain:'复位后 PC=0000H，SP=07H。', ch:'第2章'},
+  {type:'choice', q:'8051 片内 RAM 中，位寻址区的地址范围是？', opts:['00H~1FH','20H~2FH','30H~7FH','80H~FFH'], ans:1, explain:'位寻址区 20H~2FH。', ch:'第5章'},
+  {type:'choice', q:'D/A 转换中，数字量 11000000B=192 对应 3.84V，则 10000010B=130 对应多少伏？', opts:['2.60V','3.84V','1.92V','2.5V'], ans:0, explain:'线性关系：3.84×130/192=2.60V。', ch:'第8章'},
+  {type:'choice', q:'8051 的 5 个中断源自然优先级最高的外部中断是？', opts:['INT0','INT1','T0','串行口'], ans:0, explain:'INT0 自然优先级最高。', ch:'第7章'},
+  {type:'choice', q:'74HC138 译码器扩展 4 片 4KB RAM，第 2 片地址范围是？', opts:['0000H~0FFFH','1000H~1FFFH','2000H~2FFFH','3000H~3FFFH'], ans:1, explain:'每片 4KB，依次 0000、1000、2000、3000 起。', ch:'第5章'},
+  {type:'fill', q:'8 位补码表示的有符号数范围是', ans:'-128~+127', explain:'补码范围。', ch:'第1章'},
+  {type:'fill', q:'8051 外部程序存储器最大容量是', ans:'64KB', explain:'16 根地址线。', ch:'第5章'},
+  {type:'fill', q:'定时器方式2 是几位自动重装载方式', ans:'8', explain:'方式2 为 8 位自动重装。', ch:'第8章'},
+  {type:'fill', q:'串行口中断入口地址是', ans:'0023H', explain:'串行口入口 0023H。', ch:'第7章'},
+  {type:'judge', q:'8051 的 MOVX 指令用于访问外部数据存储器。', ans:true, explain:'MOVX 访问外部 RAM。', ch:'第3章'},
+  {type:'judge', q:'共阴极数码管显示数字"1"的字型码是 06H。', ans:true, explain:'共阴极"1"=06H。', ch:'第8章'},
+  {type:'short', q:'为什么中断入口地址处要放跳转指令？', ans:'相邻中断入口只隔 8 字节，放不下完整服务程序，故放 LJMP 跳转到实际服务程序。', explain:'8 字节限制。', ch:'第7章'},
+  {type:'short', q:'简述 8051 复位后各寄存器和端口的状态。', ans:'PC=0000H、SP=07H、PSW=00H、A=00H、各并行口锁存器=0FFH，所有中断被禁止。', explain:'复位状态是高频考点。', ch:'第2章'},
+  {type:'short', q:'简述串行口三种工作方式。', ans:'方式0：移位寄存器方式（同步，8位）；方式1：10位异步收发（1起始+8数据+1停止）；方式2/3：11位（含第9位可编程校验/多机通信）。', explain:'方式0/1/2/3 区别。', ch:'第8章'},
+]},
+];
+
+/* 真题交互逻辑 */
+let currentExam = 'exam1';
+function renderExam(){
+  const tabs = document.getElementById('examTabs');
+  tabs.innerHTML = EXAMS.map(e =>
+    `<button class="ch-tab ${e.id===currentExam?'active':''}" onclick="setExam('${e.id}')">${e.name}<span class="cnt">${e.qs.length}</span></button>`
+  ).join('');
+  const exam = EXAMS.find(e=>e.id===currentExam);
+  const box = document.getElementById('examContainer');
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:18px;">
+      <h3 class="sub" style="margin-top:0;">${exam.name} · ${exam.year}</h3>
+      <p style="color:var(--muted);font-size:13px;">${exam.note} · 共 ${exam.qs.length} 题 · 点击选项/输入答案即时判分</p>
+    </div>` + exam.qs.map((q,i)=>renderExamQuestion(q,i)).join('');
+}
+
+function setExam(id){
+  currentExam = id;
+  renderExam();
+}
+
+// 真题题目用独立 id（exam + index），避免与主题库冲突
+function renderExamQuestion(q, i){
+  const id = 'e_' + currentExam + '_' + i;
+  const p = examProgress[id];
+  let body = '';
+  if(q.type === 'choice'){
+    body = `<div class="q-options">` + q.opts.map((o,k)=>{
+      let cls = '';
+      if(p !== undefined){ if(k===q.ans) cls='correct'; else if(k===p) cls='wrong'; }
+      const checked = (p===k) ? 'checked' : '';
+      const disabled = (p!==undefined) ? 'disabled' : '';
+      return `<label class="${cls}"><input type="radio" name="${id}" value="${k}" ${checked} ${disabled} onclick="answerExam('${id}', ${k}, this)">${o}</label>`;
+    }).join('') + `</div>`;
+  } else if(q.type === 'judge'){
+    body = `<div class="q-options">` + ['正确','错误'].map((o,k)=>{
+      const val = !k;
+      let cls = '';
+      if(p !== undefined){ if(val===q.ans) cls='correct'; else if(val===p) cls='wrong'; }
+      const checked = (p===val) ? 'checked' : '';
+      const disabled = (p!==undefined) ? 'disabled' : '';
+      return `<label class="${cls}"><input type="radio" name="${id}" value="${val}" ${checked} ${disabled} onclick="answerExam('${id}', ${val}, this)">${o}</label>`;
+    }).join('') + `</div>`;
+  } else if(q.type === 'fill'){
+    body = `<input class="fill-input" id="fill${id}" placeholder="输入答案..." ${p!==undefined?'disabled':''} value="${p!==undefined&&typeof p==='string'?p:''}">
+      <button class="btn primary" onclick="answerExamFill('${id}')" ${p!==undefined?'disabled':''}>核对</button>`;
+  } else if(q.type === 'short'){
+    body = `<button class="btn primary" onclick="revealExam('${id}')">查看参考答案</button>
+      <div class="answer-reveal" id="reveal${id}"><b>参考答案：</b>${q.ans}</div>`;
+  }
+
+  let feedback = '';
+  if(p !== undefined && q.type !== 'short'){
+    const isRight = (q.type==='fill') ? (p===true) : (p===q.ans);
+    if(isRight) feedback = `<div class="feedback correct">✅ 回答正确</div>`;
+    else feedback = `<div class="feedback wrong">❌ 回答错误</div>`;
+  }
+
+  return `<div class="question">
+    <div class="q-head">
+      <span class="q-type ${q.type}">${TYPE_NAME[q.type]}</span>
+      <span style="color:var(--muted);font-size:12px;">${q.ch}</span>
+      <span style="color:var(--muted);font-size:12px;">第 ${i+1} 题</span>
+      <span class="ask-ai" onclick="askAIExam(${i})">🤖 问 AI</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    ${body}
+    ${feedback}
+    <div class="explain" style="display:${p!==undefined?'block':'none'};"><b>解析：</b>${q.explain}</div>
+  </div>`;
+}
+
+function askAIExam(i){
+  const exam = EXAMS.find(e=>e.id===currentExam);
+  const q = exam.qs[i];
+  let prompt = `【${exam.name} · ${q.ch} · ${TYPE_NAME[q.type]}】\n题目：${q.q}`;
+  if(q.type==='choice' && q.opts){
+    prompt += '\n选项：' + q.opts.map((o,k)=>String.fromCharCode(65+k)+'. '+o).join('　');
+  }
+  if(q.type==='judge') prompt += '\n（判断题：正确/错误）';
+  if(q.type==='fill') prompt += '\n（填空题）';
+  prompt += '\n\n请帮我讲解这道真题：① 考点 ② 正确思路 ③ 涉及知识点。注意这是 MCS-51 单片机方向的真题，讲解时请说明对应的 ARM Cortex-M4 知识点。';
+  toggleAI(true);
+  document.getElementById('aiInput').value = prompt;
+  document.getElementById('aiInput').focus();
+}
+
+function answerExam(id, val, el){
+  if(examProgress[id] !== undefined) return;
+  const [eid, idx] = id.replace('e_','').split('_');
+  const exam = EXAMS.find(e=>e.id===eid);
+  const q = exam.qs[parseInt(idx)];
+  const isRight = (val === q.ans);
+  examProgress[id] = val;
+  if(!isRight) { if(!examProgress.wrong) examProgress.wrong=[]; examProgress.wrong.push(id); }
+  saveExamProgress();
+  renderExam();
+}
+
+function answerExamFill(id){
+  const [eid, idx] = id.replace('e_','').split('_');
+  const exam = EXAMS.find(e=>e.id===eid);
+  const q = exam.qs[parseInt(idx)];
+  const input = document.getElementById('fill'+id);
+  const val = input.value.trim();
+  const isRight = (val.toLowerCase() === q.ans.toLowerCase());
+  examProgress[id] = isRight;
+  if(!isRight) { if(!examProgress.wrong) examProgress.wrong=[]; examProgress.wrong.push(id); }
+  saveExamProgress();
+  renderExam();
+}
+
+function revealExam(id){
+  const el = document.getElementById('reveal'+id);
+  el.classList.toggle('show');
+  if(examProgress[id] === undefined){ examProgress[id] = 'viewed'; saveExamProgress(); }
+}
+
+function loadExamProgress(){ try { return JSON.parse(localStorage.getItem('weiji_exam_progress') || '{}'); } catch(e){ return {}; } }
+function saveExamProgress(){ localStorage.setItem('weiji_exam_progress', JSON.stringify(examProgress)); }
+let examProgress = loadExamProgress();
+
+const NOTES = [
+{ch:'ch1', title:'第 1 章　微型计算机系统（数制与编码）', html:`
+<div class="card"><span class="tag good">送分题</span><span class="tag hot">必考</span>
+<h3 class="sub">数制转换</h3>
+<table><tr><th>类型</th><th>方法</th><th>示例</th></tr>
+<tr><td>十进制→二进制</td><td>整数除2取余，小数乘2取整</td><td>25=11001B</td></tr>
+<tr><td>二进制→十六进制</td><td>4位一组</td><td>11001001=C9H</td></tr>
+<tr><td>十六进制→二进制</td><td>每位拆4位</td><td>3CH=00111100B</td></tr></table>
+<p><b>速记</b>：2¹⁰≈1K，2¹⁶=64K，2³²=4G。</p></div>
+<div class="card"><span class="tag hot">高频</span>
+<h3 class="sub">补码</h3>
+<p>8位补码范围 <b>-128~+127</b>；负数补码=反码+1。</p>
+<p class="mono">例：-4 = 11111100B = FCH</p>
+<p>补码优点：0 只有一种表示；减法变加法。</p></div>
+<div class="card"><span class="tag good">概念</span>
+<h3 class="sub">冯·诺依曼结构 & CISC/RISC</h3>
+<ul><li>冯·诺依曼：程序和数据存同一存储器，"存储程序"思想。</li>
+<li>CISC：指令多、可变长（x86）；RISC：指令少、定长、Load/Store（ARM）。</li></ul></div>`},
+{ch:'ch2', title:'第 2 章　ARM 微处理器（编程模型）', html:`
+<div class="card"><span class="tag hot">核心必考</span>
+<h3 class="sub">Cortex-M4 寄存器组织</h3>
+<table><tr><th>寄存器</th><th>用途</th></tr>
+<tr><td>R0-R12</td><td>通用寄存器</td></tr>
+<tr><td>R13(SP)</td><td>堆栈指针，分 MSP/PSP 两个</td></tr>
+<tr><td>R14(LR)</td><td>链接寄存器，存返回地址</td></tr>
+<tr><td>R15(PC)</td><td>程序计数器，读返回当前地址+4</td></tr></table>
+<div class="tip"><b>必考坑</b>：读 PC 返回 <b>当前地址+4</b>（流水线）。</div></div>
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">xPSR 标志位</h3>
+<table><tr><th>位</th><th>名称</th><th>含义</th></tr>
+<tr><td>31</td><td>N</td><td>结果为负=1</td></tr>
+<tr><td>30</td><td>Z</td><td>结果为0=1</td></tr>
+<tr><td>29</td><td>C</td><td>加法进位=1；减法<b>无借位</b>=1</td></tr>
+<tr><td>28</td><td>V</td><td>溢出=1</td></tr>
+<tr><td>27</td><td>Q</td><td>饱和=1</td></tr></table>
+<div class="tip"><b>坑</b>：减法 C 位反着——无借位=1，有借位=0。</div></div>
+<div class="card"><span class="tag good">概念</span>
+<h3 class="sub">工作模式 & 存储</h3>
+<ul><li>线程模式 / 处理模式；特权级 / 非特权级。</li>
+<li>复位后默认：特权线程模式 + Thumb 状态。</li>
+<li>32位寻址，4GB 空间，默认小端。</li></ul></div>`},
+{ch:'ch3', title:'第 3 章　ARM 指令系统', html:`
+<div class="card"><span class="tag hot">核心必考</span>
+<h3 class="sub">七种寻址方式</h3>
+<table><tr><th>方式</th><th>示例</th></tr>
+<tr><td>立即</td><td>MOV R0,#0x08</td></tr>
+<tr><td>寄存器直接</td><td>ADD R0,R1,R2</td></tr>
+<tr><td>寄存器移位</td><td>AND R0,R1,R2,LSL#2</td></tr>
+<tr><td>寄存器间接</td><td>LDR R0,[R1]</td></tr>
+<tr><td>基址变址</td><td>LDR R0,[R1,#4]</td></tr>
+<tr><td>多寄存器</td><td>LDMIA R0,{R1-R3}</td></tr>
+<tr><td>堆栈</td><td>PUSH {R0,R1}</td></tr></table></div>
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">五种移位</h3>
+<table><tr><th>指令</th><th>效果</th></tr>
+<tr><td>LSL</td><td>逻辑左移，×2</td></tr>
+<tr><td>LSR</td><td>逻辑右移，补0，÷2</td></tr>
+<tr><td>ASR</td><td>算术右移，补符号位</td></tr>
+<tr><td>ROR</td><td>循环右移</td></tr>
+<tr><td>RRX</td><td>带进位循环右移</td></tr></table></div>
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">常用指令</h3>
+<ul><li>MOV/MVN 传送，MOVW/MOVT 半字加载</li>
+<li>LDR/STR 访存（Load/Store 结构核心）</li>
+<li>ADD/SUB/MUL 算术，AND/ORR/EOR/BIC 逻辑</li>
+<li>CMP 比较，B/BL/BX 分支</li></ul>
+<div class="tip"><b>坑</b>：加 S 后缀才更新标志位；ARM 运算只能在寄存器中做。</div></div>`},
+{ch:'ch4', title:'第 4 章　ARM 汇编语言程序设计', html:`
+<div class="card"><span class="tag good">基础</span>
+<h3 class="sub">程序结构（段）</h3>
+<ul><li>以段为单位，分代码段、数据段，至少一个代码段。</li>
+<li>伪指令：AREA（段）、EQU（常量）、DCD（字）、SPACE（分配）、ENTRY（入口）。</li></ul></div>
+<div class="card"><span class="tag good">了解</span>
+<h3 class="sub">结构设计 & 调用</h3>
+<ul><li>顺序/选择/循环/子程序四种结构。</li>
+<li>子程序：BL 调用（返回地址存 LR），BX LR 返回。</li>
+<li>AAPCS：前4参数 R0-R3，返回值 R0。</li></ul></div>`},
+{ch:'ch5', title:'第 5 章　半导体存储器', html:`
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">存储器分类</h3>
+<table><tr><th>类型</th><th>特性</th></tr>
+<tr><td>SRAM</td><td>快、不刷新、作cache</td></tr>
+<tr><td>DRAM</td><td>慢、需刷新、作主存</td></tr>
+<tr><td>ROM/Flash</td><td>非易失，存固定程序</td></tr></table></div>
+<div class="card"><span class="tag hot">高频</span>
+<h3 class="sub">STM32 存储映射</h3>
+<table><tr><th>区域</th><th>起始地址</th></tr>
+<tr><td>代码区</td><td>0x00000000</td></tr>
+<tr><td>SRAM区</td><td>0x20000000</td></tr>
+<tr><td>外设区</td><td>0x40000000</td></tr>
+<tr><td>外部RAM</td><td>0x60000000</td></tr>
+<tr><td>系统区</td><td>0xE0000000</td></tr></table>
+<div class="tip"><b>ARM 特有</b>：位带操作，SRAM别名区 0x22000000，外设别名区 0x42000000。</div></div>`},
+{ch:'ch6', title:'第 6 章　总线技术', html:`
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">AMBA 总线</h3>
+<ul><li>ARM 提出的片内总线标准。</li>
+<li>AHB/ASB 高性能，APB 低功耗外设，AXI 高性能扩展。</li></ul></div>
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">SPI vs I²C</h3>
+<table><tr><th>维度</th><th>SPI</th><th>I²C</th></tr>
+<tr><td>线数</td><td>4线</td><td>2线</td></tr>
+<tr><td>地址</td><td>无，靠SS片选</td><td>7位地址</td></tr>
+<tr><td>应答</td><td>无ACK</td><td>有ACK</td></tr>
+<tr><td>主设备</td><td>单一</td><td>多主机可仲裁</td></tr>
+<tr><td>速度</td><td>快（全双工）</td><td>慢（半双工）</td></tr></table></div>`},
+{ch:'ch7', title:'第 7 章　中断系统与 Cortex-M 异常', html:`
+<div class="card"><span class="tag hot">必背表</span>
+<h3 class="sub">异常向量表</h3>
+<table><tr><th>编号</th><th>异常</th><th>优先级</th><th>地址</th></tr>
+<tr><td>1</td><td>复位</td><td>-3</td><td>0x04</td></tr>
+<tr><td>2</td><td>NMI</td><td>-2</td><td>0x08</td></tr>
+<tr><td>3</td><td>HardFault</td><td>-1</td><td>0x0C</td></tr>
+<tr><td>11</td><td>SVCall</td><td>可编程</td><td>0x2C</td></tr>
+<tr><td>14</td><td>PendSV</td><td>可编程</td><td>0x38</td></tr>
+<tr><td>15</td><td>SysTick</td><td>可编程</td><td>0x3C</td></tr>
+<tr><td>16+</td><td>外部中断</td><td>可编程</td><td>0x40起</td></tr></table>
+<div class="tip"><b>坑</b>：复位向量在 <b>0x04</b>，0x00 存 MSP 初值。</div></div>
+<div class="card"><span class="tag hot">高频</span>
+<h3 class="sub">中断优先级 & 响应过程</h3>
+<ul><li>数值越小优先级越高；复位/NMI/HardFault 固定不可编程。</li>
+<li>响应三步：入栈（硬件自动压8个寄存器）→ 取向量 → 出栈。</li>
+<li>复位后中断默认禁止，优先级默认0。</li></ul></div>`},
+{ch:'ch8', title:'第 8 章　输入输出接口技术', html:`
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">I/O 编址 & 串行通信</h3>
+<ul><li>ARM 用统一编址（存储器映射），x86 用独立编址。</li>
+<li>单工/半双工/全双工三种传送方式。</li>
+<li>波特率：每秒传送的 bit 数。</li></ul></div>
+<div class="card"><span class="tag hot">必考</span>
+<h3 class="sub">定时器 & D/A A/D</h3>
+<ul><li>定时器：预分频器 + 计数器 + 时间常数寄存器，溢出自动重装载。</li>
+<li>D/A 分辨率 = 1/(2ⁿ-1)，输出电压与数字量成正比。</li>
+<li>A/D：计数式慢，逐次逼近式（SAR）快，用对分搜索。</li></ul></div>`},
+];
+
+/* ================= 知识详解数据（第2档） ================= */
+const DETAILS = [
+{ch:'ch1', title:'第 1 章　微型计算机系统（数制与编码）', html:`
+<div class="detail-card">
+<h4>1.1 数制转换：为什么"除2取余"能转二进制？</h4>
+<div class="kicker">从十进制到二进制的原理</div>
+<p>任何一个十进制整数 N，都可以写成二进制展开式 N = a<sub>n</sub>·2ⁿ + … + a<sub>1</sub>·2¹ + a<sub>0</sub>·2⁰。其中 a<sub>0</sub> 就是 N 除以 2 的<strong>余数</strong>（因为其他项都含因子 2，能被 2 整除）。所以反复"除 2 取余、余数逆序排"，就是在依次取出 a<sub>0</sub>、a<sub>1</sub>、a<sub>2</sub>……</p>
+<div class="example"><b>例</b>：25 → 25÷2=12 余<b>1</b>；12÷2=6 余<b>0</b>；6÷2=3 余<b>0</b>；3÷2=1 余<b>1</b>；1÷2=0 余<b>1</b>。逆序取余：<b>11001</b>B，即 25=11001B。</div>
+<div class="why"><b>为什么十六进制要"4位一组"？</b> 因为 16 = 2⁴，1 个十六进制位恰好对应 4 个二进制位，转换零损失、一一对应，所以十六进制是二进制的"缩写"。</div>
+</div>
+<div class="detail-card">
+<h4>1.2 补码：负数到底怎么存？</h4>
+<div class="kicker">补码的由来与范围</div>
+<p>计算机用<strong>补码</strong>表示有符号数，核心好处是：<strong>0 只有一种表示，且减法可以统一成加法</strong>（减一个数 = 加它的补码）。</p>
+<p>求负数补码：先取该数绝对值的原码 → 各位取反（得反码）→ 末位加 1。即 <b>补码 = 反码 + 1</b>。</p>
+<div class="example"><b>例</b>：-4 的 8 位补码：|4|=00000100 → 取反 11111011 → 加1 = <b>11111100</b> = FCH。</div>
+<div class="why"><b>8 位补码范围为什么是 -128 ~ +127？</b> 8 位共 256 种状态。非负数是 00000000~01111111（0~127 共 128 个），负数是 10000000~11111111（-128~-1 共 128 个）。最高位是符号位：0 正 1 负。</div>
+<div class="err"><b>易错</b>：-128 的补码是 10000000，它没有对应的"原码"（因为 +128 超出 8 位原码范围），这是补码特有的。</div>
+</div>
+<div class="detail-card">
+<h4>1.3 冯·诺依曼结构 与 CISC/RISC</h4>
+<p><strong>冯·诺依曼结构</strong>三大要点：① 存储程序（程序和数据都放存储器）；② 程序顺序执行；③ 由运算器、控制器、存储器、输入、输出五大部件组成。</p>
+<p><strong>CISC vs RISC</strong>：CISC（复杂指令集，如 x86）指令多、长度可变、单条功能强但译码复杂；RISC（精简指令集，如 ARM）指令少、定长、采用 Load/Store 结构、靠流水线提速。</p>
+<div class="why"><b>关键</b>：ARM 是 RISC，这正是你后面学第 3 章"运算只能在寄存器里做、访存只能靠 LDR/STR"的根源。</div>
+</div>`},
+{ch:'ch2', title:'第 2 章　ARM 微处理器（编程模型）', html:`
+<div class="detail-card">
+<h4>2.1 Cortex-M4 寄存器组织：15 个寄存器各司其职</h4>
+<div class="kicker">通用寄存器 + 特殊寄存器</div>
+<p><strong>R0-R12</strong>：13 个通用寄存器，可自由使用（但调用子程序时 R0-R3 传参、R4-R11 需保存，见 AAPCS）。</p>
+<p><strong>R13 (SP)</strong>：堆栈指针，指向栈顶。Cortex-M4 有<strong>两个</strong>物理 SP——<b>MSP</b>（主栈指针，复位默认用）和 <b>PSP</b>（进程栈指针，操作系统/线程模式用），靠 CONTROL 寄存器切换。</p>
+<p><strong>R14 (LR)</strong>：链接寄存器，调用子程序（BL）时<strong>自动保存返回地址</strong>，返回时把这个值写回 PC 即可。</p>
+<p><strong>R15 (PC)</strong>：程序计数器，指向下一条要执行的指令。</p>
+<div class="err"><b>必考坑</b>：读 PC 得到的是<b>当前指令地址 + 4</b>，不是当前地址！这是流水线（取指-译码-执行）导致的。经典 ARM 三级流水线甚至 +8，Cortex-M 是 +4，务必区分。</div>
+</div>
+<div class="detail-card">
+<h4>2.2 xPSR 状态寄存器：N/Z/C/V 是判断的依据</h4>
+<div class="kicker">程序状态寄存器 = APSR + IPSR + EPSR</div>
+<table><tr><th>标志位</th><th>含义</th><th>置 1 的条件</th></tr>
+<tr><td>N</td><td>负数</td><td>结果为负（最高位为 1）</td></tr>
+<tr><td>Z</td><td>零</td><td>结果为 0</td></tr>
+<tr><td>C</td><td>进位/借位</td><td>加法：有进位=1；减法：<b>无借位</b>=1</td></tr>
+<tr><td>V</td><td>溢出</td><td>有符号数运算结果超出范围</td></tr></table>
+<div class="err"><b>必考坑</b>：C 位在<strong>减法里是反的</strong>——"无借位 = 1，有借位 = 0"。因为 C 在减法中表示"借位的取反"，这和直觉相反，是最容易错的地方。</div>
+<div class="why"><b>标志位什么时候更新？</b> 只有带 <b>S 后缀</b>的指令（如 ADDS、SUBS）或 CMP/TST 这类比较指令才会更新标志位。普通 MOV/ADD 不更新，判断前务必先看有没有 S。</div>
+</div>
+<div class="detail-card">
+<h4>2.3 特殊功能寄存器 & 工作模式</h4>
+<p><strong>PRIMASK</strong>：置 1 屏蔽除 NMI 和 HardFault 外的所有异常；<strong>FAULTMASK</strong>：置 1 屏蔽除 NMI 外的所有异常（连 HardFault 也屏蔽）；<strong>BASEPRI</strong>：屏蔽优先级低于某阈值的异常。</p>
+<p><strong>CONTROL</strong>：控制堆栈选择（MSP/PSP）和特权等级（特权/非特权）。</p>
+<p><strong>工作模式</strong>：线程模式（正常跑程序）和处理模式（处理异常）。复位后默认：<b>特权线程模式 + 使用 MSP + Thumb 状态</b>。</p>
+<div class="why"><b>Thumb 状态</b>：Cortex-M 只执行 16/32 位的 Thumb 指令集（不是完整的 32 位 ARM 指令集），这是 Cortex-M 和经典 ARM 处理器的重要区别。</div>
+</div>`},
+{ch:'ch3', title:'第 3 章　ARM 指令系统', html:`
+<div class="detail-card">
+<h4>3.1 七种寻址方式：操作数从哪来</h4>
+<div class="kicker">核心：判断"数据在哪"</div>
+<table><tr><th>寻址方式</th><th>示例</th><th>操作数来源</th></tr>
+<tr><td>立即寻址</td><td>MOV R0, #0x08</td><td>指令里直接给出（带 #）</td></tr>
+<tr><td>寄存器直接</td><td>ADD R0, R1, R2</td><td>寄存器里</td></tr>
+<tr><td>寄存器移位</td><td>AND R0, R1, R2,LSL#2</td><td>寄存器移位后</td></tr>
+<tr><td>寄存器间接</td><td>LDR R0, [R1]</td><td>寄存器指向的内存</td></tr>
+<tr><td>基址变址</td><td>LDR R0, [R1, #4]</td><td>基址+偏移的内存</td></tr>
+<tr><td>多寄存器</td><td>LDMIA R0, {R1-R3}</td><td>连续多块内存</td></tr>
+<tr><td>堆栈</td><td>PUSH {R0, R1}</td><td>堆栈</td></tr></table>
+<div class="why"><b>关键区分</b>：数据处理指令（MOV/ADD/AND）只能用前 3 种（立即/寄存器/移位）；<b>寄存器间接、基址变址、多寄存器只用于 LDR/STR 访存</b>。这是 RISC Load/Store 结构的体现——运算只能在寄存器里做，访存必须单独用 LDR/STR。</div>
+</div>
+<div class="detail-card">
+<h4>3.2 五种移位操作</h4>
+<table><tr><th>指令</th><th>全称</th><th>效果</th></tr>
+<tr><td>LSL</td><td>逻辑左移</td><td>左移补 0，相当于 ×2</td></tr>
+<tr><td>LSR</td><td>逻辑右移</td><td>右移补 0，相当于 ÷2（无符号）</td></tr>
+<tr><td>ASR</td><td>算术右移</td><td>右移补<strong>符号位</strong>（有符号）</td></tr>
+<tr><td>ROR</td><td>循环右移</td><td>移出的位补回另一端</td></tr>
+<tr><td>RRX</td><td>带进位循环右移</td><td>连同 C 位一起循环</td></tr></table>
+<div class="err"><b>易错</b>：ASR 和 LSR 的区别只在"补什么"——ASR 补符号位（保持负数符号），LSR 补 0。负数右移必须用 ASR 才能正确保持符号。</div>
+</div>
+<div class="detail-card">
+<h4>3.3 核心指令：Load/Store 结构</h4>
+<p><strong>数据传送</strong>：MOV（传送）、MVN（取反传送）、MOVW/MOVT（加载 16 位立即数到半字）。</p>
+<p><strong>访存</strong>：LDR（从内存加载到寄存器）、STR（把寄存器存到内存）——ARM 只能靠这两条访存。</p>
+<p><strong>算术</strong>：ADD/SUB/MUL；<strong>逻辑</strong>：AND/ORR/EOR/BIC（BIC 是"清位"）；<strong>比较</strong>：CMP（比较，实际做减法但不存结果，只更新标志位）；<strong>分支</strong>：B（跳转）、BL（带链接跳转，存返回地址到 LR）、BX（带状态切换跳转）。</p>
+<div class="why"><b>LDR vs MOV 的区别</b>：MOV 在寄存器之间或寄存器与立即数之间传送；LDR 是<strong>访问内存</strong>。要取内存里的数据必须 LDR，不能 MOV 一个内存地址。</div>
+</div>`},
+{ch:'ch4', title:'第 4 章　ARM 汇编语言程序设计', html:`
+<div class="detail-card">
+<h4>4.1 程序以"段"为单位组织</h4>
+<p>ARM 汇编程序由<strong>段（section）</strong>组成，至少有一个<strong>代码段</strong>（可执行代码），数据可以放独立的数据段。用 <b>AREA</b> 伪指令定义段。</p>
+<p>常用伪指令：<b>AREA</b>（定义段）、<b>EQU</b>（定义常量）、<b>DCD</b>（分配字并赋值）、<b>SPACE</b>（分配空间不赋值）、<b>ENTRY</b>（指定程序入口）。</p>
+</div>
+<div class="detail-card">
+<h4>4.2 四种程序结构</h4>
+<p><strong>顺序</strong>（逐条执行）、<strong>选择</strong>（if/else，靠 CMP + 条件分支）、<strong>循环</strong>（计数器 + 条件跳转）、<strong>子程序</strong>（BL 调用 / BX LR 返回）。</p>
+<div class="why"><b>子程序调用返回原理</b>：BL 指令执行时，自动把<strong>返回地址（下一条指令地址）存入 LR</strong>；子程序结束时执行 <b>BX LR</b>（或 MOV PC, LR），把 LR 的值写回 PC，实现返回。</div>
+</div>
+<div class="detail-card">
+<h4>4.3 AAPCS 调用约定</h4>
+<p>ARM 架构过程调用标准（AAPCS）：前 4 个参数用 <b>R0-R3</b> 传递，超过 4 个用堆栈；返回值放 <b>R0</b>。被调用方要保存 R4-R11（如果用到），调用方保存 R0-R3 和 R12。</p>
+<div class="err"><b>易错</b>：参数顺序 R0、R1、R2、R3 对应第 1、2、3、4 个参数；返回值在 R0。这是写 C/汇编互调时的关键约定。</div>
+</div>`},
+{ch:'ch5', title:'第 5 章　半导体存储器', html:`
+<div class="detail-card">
+<h4>5.1 存储器分类：RAM vs ROM</h4>
+<p><strong>RAM</strong>（易失，断电丢数据）：又分 <b>SRAM</b>（静态，靠触发器保持，速度快、不用刷新、贵，作 cache）和 <b>DRAM</b>（动态，靠电容保持，需定时刷新、便宜、作主存）。</p>
+<p><strong>ROM</strong>（非易失，断电不丢）：包括掩膜 ROM、PROM（一次性）、EPROM（紫外线擦除）、EEPROM、<b>Flash</b>（闪存，电擦除，可整块快速擦写，是现代主流，STM32 程序就存在 Flash 里）。</p>
+<div class="why"><b>SRAM vs DRAM 一句话记</b>：SRAM 快但贵（cache 用），DRAM 慢但便宜（主存用），关键区别是"要不要刷新"。</div>
+</div>
+<div class="detail-card">
+<h4>5.2 STM32 存储映射</h4>
+<table><tr><th>区域</th><th>起始地址</th><th>用途</th></tr>
+<tr><td>代码区</td><td>0x00000000</td><td>Flash/程序</td></tr>
+<tr><td>SRAM 区</td><td>0x20000000</td><td>片内 SRAM</td></tr>
+<tr><td>外设区</td><td>0x40000000</td><td>GPIO、USART 等外设寄存器</td></tr>
+<tr><td>外部 RAM</td><td>0x60000000</td><td>外扩存储器</td></tr>
+<tr><td>系统区</td><td>0xE0000000</td><td>NVIC、SCB 等系统控制</td></tr></table>
+</div>
+<div class="detail-card">
+<h4>5.3 位带操作（bit-banding）</h4>
+<p>ARM 特有：把位带区（SRAM 和外设的某段）的<strong>每个 bit 映射到别名区的一个字（32位）</strong>，这样可以直接用普通读写指令操作单个位，实现原子的位操作。</p>
+<div class="why"><b>为什么需要位带？</b> Cortex-M 不像 51 单片机有位寻址区，要单独置位/清位某个 IO 引脚，传统要"读-改-写"（易被打断）。位带让"写一个 bit"变成"写一个字"，原子、简单。</div>
+<div class="example"><b>别名区起始</b>：SRAM 位带别名区 0x22000000，外设位带别名区 0x42000000。</div>
+</div>`},
+{ch:'ch6', title:'第 6 章　总线技术', html:`
+<div class="detail-card">
+<h4>6.1 AMBA 总线：ARM 的片内总线标准</h4>
+<p>AMBA（Advanced Microcontroller Bus Architecture）是 ARM 提出的片内总线规范，连接处理器和各种外设。</p>
+<table><tr><th>总线</th><th>特点</th><th>用途</th></tr>
+<tr><td>AHB</td><td>高性能</td><td>CPU、存储器、DMA</td></tr>
+<tr><td>APB</td><td>低功耗、简单</td><td>慢速外设（UART、定时器、GPIO）</td></tr>
+<tr><td>ASB</td><td>较早的高性能总线</td><td>已被 AHB 替代</td></tr>
+<tr><td>AXI</td><td>高性能、高吞吐</td><td>多核、高性能 SoC</td></tr></table>
+<div class="why"><b>核心</b>：AHB 连"快"设备，APB 连"慢"外设，两者通过<strong>桥</strong>连接，形成分级总线结构。</div>
+</div>
+<div class="detail-card">
+<h4>6.2 SPI 总线（4 线、高速、全双工）</h4>
+<p>四根线：<b>SCLK</b>（时钟）、<b>MOSI</b>（主出从入）、<b>MISO</b>（主入从出）、<b>SS/CS</b>（片选）。</p>
+<p>特点：全双工、速度快、无地址概念（靠片选选设备）、无应答机制。适合高速短距离（传感器、Flash、显示屏）。</p>
+</div>
+<div class="detail-card">
+<h4>6.3 I²C 总线（2 线、多主机、带地址）</h4>
+<p>两根线：<b>SDA</b>（数据）、<b>SCL</b>（时钟），都是开漏、需上拉。</p>
+<p>特点：半双工、有 7 位从机地址、有 ACK 应答机制、支持多主机仲裁。线少但速度慢，适合板内多个低速器件。</p>
+<table><tr><th>维度</th><th>SPI</th><th>I²C</th></tr>
+<tr><td>线数</td><td>4</td><td>2</td></tr>
+<tr><td>地址</td><td>无（片选）</td><td>7 位地址</td></tr>
+<tr><td>应答</td><td>无</td><td>有 ACK</td></tr>
+<tr><td>双工</td><td>全双工</td><td>半双工</td></tr>
+<tr><td>速度</td><td>快</td><td>慢</td></tr></table>
+<div class="err"><b>易错</b>：I²C 是"2 线但多主机可仲裁"，SPI 是"4 线但通常单一主机"。别把"线少"和"多主机"搞混。</div>
+</div>`},
+{ch:'ch7', title:'第 7 章　中断系统与 Cortex-M 异常', html:`
+<div class="detail-card">
+<h4>7.1 中断源分类 & 异常向量表</h4>
+<p>中断分<strong>硬件中断</strong>（外部引脚/外设触发）和<strong>软件中断</strong>（指令触发，如 SVC 系统调用）。</p>
+<p>Cortex-M 的异常向量表（<strong>必背表</strong>）：</p>
+<table><tr><th>编号</th><th>异常</th><th>优先级</th><th>向量地址</th></tr>
+<tr><td>1</td><td>复位 Reset</td><td>-3（最高）</td><td>0x00000004</td></tr>
+<tr><td>2</td><td>NMI</td><td>-2</td><td>0x00000008</td></tr>
+<tr><td>3</td><td>HardFault</td><td>-1</td><td>0x0000000C</td></tr>
+<tr><td>11</td><td>SVCall</td><td>可编程</td><td>0x0000002C</td></tr>
+<tr><td>14</td><td>PendSV</td><td>可编程</td><td>0x00000038</td></tr>
+<tr><td>15</td><td>SysTick</td><td>可编程</td><td>0x0000003C</td></tr>
+<tr><td>16+</td><td>外部中断 IRQ</td><td>可编程</td><td>0x00000040 起</td></tr></table>
+<div class="err"><b>必考坑</b>：复位向量在 <b>0x04 而不是 0x00</b>！因为 <b>0x00 存的是 MSP 主栈指针的初始值</b>。这是 Cortex-M 和传统 51（复位在 0x00）最根本的区别。</div>
+</div>
+<div class="detail-card">
+<h4>7.2 中断优先级：数值越小越高</h4>
+<p><strong>优先级数值越小，优先级越高</strong>。复位、NMI、HardFault 的优先级是<strong>固定的负值</strong>（-3、-2、-1），不可编程，永远最高。</p>
+<p>其余异常优先级可编程，复位后默认优先级为 0。优先级又分<strong>抢占优先级</strong>和<strong>子优先级</strong>，通过优先级分组（NVIC）分配位数。</p>
+<div class="err"><b>易错</b>：别把"数值"和"高低"搞反——0 比 1 优先级高，-3 比 0 优先级高。</div>
+</div>
+<div class="detail-card">
+<h4>7.3 中断响应过程：硬件自动完成</h4>
+<p>三步：<strong>入栈</strong>（硬件自动把 xPSR、PC、LR、R12、R3~R0 共 8 个寄存器压入堆栈）→ <strong>取向量</strong>（从向量表取中断服务程序地址，更新 PC）→ <strong>出栈</strong>（返回时恢复这 8 个寄存器）。</p>
+<div class="why"><b>和 51 的区别</b>：Cortex-M 的现场保护是<strong>硬件自动</strong>的，程序员不用像 51 那样手动 PUSH/POP 保护现场。这是 Cortex-M 中断机制的一大便利。</div>
+</div>`},
+{ch:'ch8', title:'第 8 章　输入输出接口技术', html:`
+<div class="detail-card">
+<h4>8.1 I/O 编址方式 & 串行通信</h4>
+<p><strong>I/O 编址</strong>：<b>统一编址</b>（I/O 和存储器共用地址空间，ARM 用这个，访问 I/O 就像访问内存）和<b>独立编址</b>（I/O 有独立地址空间和专用指令，x86 用这个）。</p>
+<p><strong>串行通信三种传送方式</strong>：<b>单工</b>（只能单向）、<b>半双工</b>（双向但同一时刻只能一个方向）、<b>全双工</b>（双向同时）。</p>
+<p><strong>波特率</strong>：每秒传送的 bit 数（单位 baud）。</p>
+</div>
+<div class="detail-card">
+<h4>8.2 GPIO 通用输入输出</h4>
+<p>GPIO 是 STM32 最基本的接口，每个引脚可配置为输入/输出/复用/模拟等多种模式。通过写寄存器（ODR 输出、IDR 输入）控制引脚电平。</p>
+<div class="why"><b>位带/BSRR</b>：为了高效置位单个引脚，STM32 提供 BSRR 寄存器和位带操作，避免"读-改-写"的隐患。</div>
+</div>
+<div class="detail-card">
+<h4>8.3 定时器/计数器</h4>
+<p>定时器一般构成：<strong>时钟源 + 预分频器 + 计数器 + 时间常数寄存器</strong>。预分频器改变计时精度，计数器从初值计到溢出产生超时信号，并自动重装载初值。</p>
+<div class="why"><b>定时 vs 计数</b>：定时用内部时钟（时间确定），计数用外部输入脉冲（时间不确定）。本质都是"计数"，区别在计数脉冲来源。</div>
+</div>
+<div class="detail-card">
+<h4>8.4 D/A 与 A/D 转换</h4>
+<p><strong>D/A</strong>：数字量转模拟量。分辨率 = 1/(2ⁿ-1)，输出电压与数字量<strong>成正比</strong>（线性关系）。n 位 DAC 有 2ⁿ 个输出等级。</p>
+<p><strong>A/D</strong>：模拟量转数字量，要经过采样、保持、量化、编码。<b>计数式</b>（逐次加 1 比较，慢）、<b>逐次逼近式 SAR</b>（对分搜索，快，最常用）。</p>
+<div class="example"><b>D/A 计算</b>：8 位 DAC，数字量 192 对应 3.84V，则数字量 130 对应 3.84 × 130/192 = 2.60V（线性比例）。</div>
+</div>`},
+];
+
+/* ================= 深度精讲数据（第3档） ================= */
+const DEEP = [
+{ch:'ch1', title:'第 1 章　深度精讲', html:`
+<div class="deep-card">
+<h4>补码的数学本质：为什么"取反加1"等于负数？</h4>
+<div class="kicker">从模运算理解补码</div>
+<p>补码的底层是<strong>模运算</strong>。在 n 位二进制下，运算都是对 2ⁿ 取模。一个负数 -x 等价于 2ⁿ - x（因为 2ⁿ - x ≡ -x mod 2ⁿ）。</p>
+<div class="derive"><b>推导</b>：8 位下，-4 = 2⁸ - 4 = 256 - 4 = 252 = 11111100B。<br>而"取反加1"：4 = 00000100 → 取反 11111011 → 加1 = 11111100 = 252。两者结果一致！<br>因为 2⁸ - x = (2⁸ - 1 - x) + 1 = (x 的取反) + 1。</div>
+<p>所以"取反加 1"不是死记的规则，而是 <b>2ⁿ - x</b> 这个恒等式的等价变形。理解了这点，补码所有性质（减法变加法、-128 特殊）都顺理成章。</p>
+<div class="err"><b>易错</b>：-128 = 10000000B，因为 2⁸ - 128 = 128 = 10000000B。它没有原码形式，是补码范围比原码多一个数的原因。</div>
+</div>
+<div class="deep-card">
+<h4>定点数与浮点数：小数怎么存？</h4>
+<p><strong>定点数</strong>：小数点位置固定，整数和小数分别占固定位数，简单但范围小、精度有限。</p>
+<p><strong>浮点数</strong>：采用"尾数 × 基数的指数次方"形式（类似科学计数法），IEEE 754 标准：符号位 + 阶码 + 尾数。范围大、精度高，但运算复杂。</p>
+<div class="original"><span class="label">教材原文对照</span><p>浮点数 = 尾数 × 基数的指数次方，能表示的范围比定点数大得多，适用于科学计算等大范围数值场合。</p><div class="src">—— 第 1 章 数据表示</div></div>
+</div>
+<div class="deep-card">
+<h4>ASCII 码与字符编码</h4>
+<p>ASCII 用 7 位表示 128 个字符。常用：'0' = 30H，'A' = 41H，'a' = 61H。注意大小写字母差 20H，数字字符 '0'~'9' 是连续的 30H~39H。</p>
+<div class="err"><b>易错</b>：'A'=41H、'a'=61H，差 20H（即 32）；'0'=30H。这些是常考记忆点。</div>
+</div>`},
+{ch:'ch2', title:'第 2 章　深度精讲', html:`
+<div class="deep-card">
+<h4>流水线与"读 PC 得 +4"的完整解释</h4>
+<div class="kicker">为什么读 PC 不是当前地址</div>
+<p>Cortex-M 采用 3 级流水线：<strong>取指 → 译码 → 执行</strong>。当 CPU 正在"执行"某条指令时，"取指"阶段已经在抓取下一条（甚至下两条）指令。</p>
+<div class="derive"><b>推导</b>：执行第 N 条指令时，取指单元已经取到第 N+2 条。<br>此时读 PC，读到的是"取指单元当前抓取"的地址 = N + 2×2（Thumb 半字）或 +4。<br>对 Cortex-M 而言，规范定义读 PC 返回 <b>当前指令地址 + 4</b>。</div>
+<p>这个特性在<strong>位置无关代码</strong>（PIC）里很有用：可以用"读 PC + 相对偏移"来定位数据，而不依赖绝对地址。</p>
+<div class="err"><b>易错</b>：经典 ARM 三级流水线是 +8（ARM 指令 4 字节），Cortex-M 是 +4（Thumb 指令 2 字节）。不同架构数值不同，别记混。</div>
+</div>
+<div class="deep-card">
+<h4>MSP 与 PSP：双堆栈指针的意义</h4>
+<p>为什么要两个堆栈指针？为了<strong>操作系统和应用程序隔离</strong>：操作系统/中断服务程序用 MSP（主栈），应用程序线程用 PSP（进程栈）。这样即使应用栈溢出或损坏，也不会影响内核。</p>
+<p>CONTROL 寄存器的 SPSEL 位控制线程模式用哪个栈：0 = MSP（复位默认），1 = PSP。处理模式永远用 MSP。</p>
+<div class="original"><span class="label">教材原文对照</span><p>Cortex-M4 有两个堆栈指针：主栈指针 MSP 和进程栈指针 PSP。在特权级线程模式下，可通过 CONTROL 寄存器选择使用哪一个。</p><div class="src">—— 第 2 章 寄存器组织</div></div>
+</div>
+<div class="deep-card">
+<h4>xPSR 三合一结构</h4>
+<p>xPSR 实际是三个寄存器<strong>逻辑合成</strong>的：<b>APSR</b>（应用状态，N/Z/C/V/Q 标志）、<b>IPSR</b>（中断状态，当前异常编号）、<b>EPSR</b>（执行状态，Thumb 位）。用 MRS/MSR 指令整体读写。</p>
+<p>标志位只有在带 S 后缀的指令后才有意义，这是判断"某条指令会不会影响标志位"的关键。</p>
+</div>`},
+{ch:'ch3', title:'第 3 章　深度精讲', html:`
+<div class="deep-card">
+<h4>移位操作的计算本质：为什么 LSL 就是 ×2</h4>
+<div class="kicker">二进制左移 = 乘 2</div>
+<div class="derive"><b>推导</b>：二进制数每一位的权是 2 的幂。左移 1 位，每一位的权×2，整个数就×2。<br>例：00000101B(5) → LSL#1 → 00001010B(10) = 5×2。<br>右移 1 位 = ÷2（LSR 用于无符号，ASR 用于有符号保持符号）。</div>
+<p>这就是为什么编译器常用"移位"替代"乘除 2 的幂"——移位比乘法指令更快。</p>
+<div class="err"><b>易错</b>：ASR 右移补符号位，所以负数（最高位 1）右移后仍为负；若误用 LSR，负数会变成正数（补 0）。</div>
+</div>
+<div class="deep-card">
+<h4>Load/Store 结构：RISC 的核心思想</h4>
+<p>RISC 处理器规定：<strong>运算只能在寄存器里做，内存访问只能通过 Load/Store 指令</strong>。对比 CISC（如 x86 的 ADD 可以直接操作内存操作数），RISC 牺牲了"指令灵活"换来"指令规整、易流水线、易优化"。</p>
+<div class="derive"><b>例子</b>：把内存 0x20000000 的值加 1。<br>RISC（ARM）需要 3 条：LDR R0, [addr]；ADD R0, R0, #1；STR R0, [addr]。<br>CISC（x86）可能 1 条：INC [addr]。</div>
+<p>理解了 Load/Store，就理解了为什么 ARM 指令系统里 LDR/STR 如此重要，以及第 3 章寻址方式里"访存类"要单列。</p>
+</div>
+<div class="deep-card">
+<h4>条件执行与 IT 指令</h4>
+<p>经典 ARM 几乎每条指令都可带条件码后缀（如 ADDEQ、MOVNE），实现条件执行。Cortex-M 采用 <b>Thumb-2</b>，用 <b>IT</b> 指令指定后续 1~4 条指令的条件。</p>
+<p>条件码由 CMP 等比较指令更新标志位后使用，配合"选择结构"编程。</p>
+<div class="original"><span class="label">教材原文对照</span><p>ARM 指令系统支持条件执行，多数指令可带条件码后缀，仅在满足条件时执行。</p><div class="src">—— 第 3 章 指令系统</div></div>
+</div>`},
+{ch:'ch4', title:'第 4 章　深度精讲', html:`
+<div class="deep-card">
+<h4>一个完整的汇编程序结构示例</h4>
+<div class="kicker">段 + 伪指令 + 指令</div>
+<div class="derive"><b>示例</b>：<br>AREA Init, CODE, READONLY   ; 定义只读代码段<br>ENTRY                      ; 入口<br>START<br>&nbsp;&nbsp;MOV R0, #10            ; R0 = 10<br>&nbsp;&nbsp;MOV R1, #20            ; R1 = 20<br>&nbsp;&nbsp;ADD R2, R0, R1         ; R2 = 30<br>&nbsp;&nbsp;END                    ; 结束</div>
+<p><b>AREA</b> 定义段（CODE 表示代码，DATA 表示数据），<b>ENTRY</b> 指定入口，<b>END</b> 标记源程序结束。伪指令不产生机器码，只是给汇编器的指示。</p>
+</div>
+<div class="deep-card">
+<h4>循环与子程序的汇编实现</h4>
+<div class="derive"><b>循环（计数 10 次）</b>：<br>&nbsp;&nbsp;MOV R0, #10            ; 计数器<br>LOOP<br>&nbsp;&nbsp;SUBS R0, R0, #1        ; 减 1 并更新标志<br>&nbsp;&nbsp;BNE LOOP               ; 不为 0 则继续</div>
+<div class="derive"><b>子程序调用</b>：<br>&nbsp;&nbsp;BL  func              ; 调用，返回地址存入 LR<br>...<br>func<br>&nbsp;&nbsp;...                   ; 函数体<br>&nbsp;&nbsp;BX  LR                 ; 返回</div>
+<div class="err"><b>易错</b>：循环判断常用 SUBS（带 S）更新 Z 标志，再 BNE 判断。若忘加 S，Z 不更新，死循环。</div>
+</div>
+<div class="deep-card">
+<h4>C 与汇编的互调</h4>
+<p>遵循 AAPCS：C 调用汇编，参数在 R0-R3，返回在 R0；汇编调用 C 亦然。关键是<strong>保存规则</strong>——被调方用到的 R4-R11 必须保存恢复。</p>
+<div class="original"><span class="label">教材原文对照</span><p>ATPCS/AAPCS 规定：前四个参数通过 R0-R3 传递，其余参数压栈；返回值通过 R0 传递。</p><div class="src">—— 第 4 章 汇编程序设计</div></div>
+</div>`},
+{ch:'ch5', title:'第 5 章　深度精讲', html:`
+<div class="deep-card">
+<h4>存储器容量与地址线的关系</h4>
+<div class="kicker">2 的幂与寻址</div>
+<div class="derive"><b>公式</b>：n 根地址线 → 可寻址 2ⁿ 个单元。<br>例：32KB = 2¹⁵，需要 15 根地址线；64KB = 2¹⁶，需要 16 根；4GB = 2³²，需要 32 根（对应 32 位处理器）。</div>
+<div class="err"><b>易错</b>：32KB 不是 2⁵！32K = 32×1024 = 32768 = 2¹⁵，是 15 根，别算成 5 根。</div>
+</div>
+<div class="deep-card">
+<h4>位带映射的地址计算公式</h4>
+<p>位带区某 bit 在别名区的地址：<b>别名区基址 + (字节偏移 × 32) + (位号 × 4)</b>。</p>
+<div class="derive"><b>推导</b>：SRAM 位带区基址 0x20000000，别名区 0x22000000。<br>要操作 0x20000000 的第 2 位：<br>别名地址 = 0x22000000 + (0×32) + (2×4) = 0x22000008。<br>对该地址写 1（最低位）即置位，写 0 即清零。</div>
+<p>每位展开成一个字，是因为"字"是处理器一次能操作的最小单位，这样位操作才原子。</p>
+</div>
+<div class="deep-card">
+<h4>存储器扩展与译码</h4>
+<p>当单片存储器容量不够时，用多片存储器扩展。高位地址线经<strong>译码器</strong>（如 74HC138）产生片选信号，选中不同的存储器芯片，低位地址线在片内寻址。</p>
+<div class="example"><b>例</b>：用 74HC138 译码扩展 4 片 4KB RAM，每片地址依次为 0000H~0FFFH、1000H~1FFFH、2000H~2FFFH、3000H~3FFFH。</div>
+</div>`},
+{ch:'ch6', title:'第 6 章　深度精讲', html:`
+<div class="deep-card">
+<h4>SPI 时序：四线如何协同工作</h4>
+<div class="kicker">主从同步传输</div>
+<p>SPI 是<strong>主从、同步</strong>协议：主机产生 SCLK 时钟，主从双方在每个时钟沿同时收发——主机经 MOSI 发 1 bit 的同时，从机经 MISO 发 1 bit，形成全双工。</p>
+<div class="derive"><b>一次传输</b>：主机拉低 SS 选中从机 → 时钟驱动下，主从各移出/移入 8 个 bit → 拉高 SS 结束。</div>
+<p>SPI 有 4 种工作模式（CPOL/CPHA 组合），靠时钟极性和相位区分，通信双方必须一致。</p>
+</div>
+<div class="deep-card">
+<h4>I²C 的应答与仲裁机制</h4>
+<p><strong>应答 ACK</strong>：每传完一个字节，接收方在第 9 个时钟拉低 SDA 表示 ACK（收到），否则 NACK。</p>
+<p><strong>多主机仲裁</strong>：两个主机同时抢总线时，靠"线与"特性——谁先输出高电平而被拉低，谁就输掉仲裁退出。I²C 开漏结构使这种仲裁天然成立。</p>
+<div class="err"><b>易错</b>：I²C 的 SDA/SCL 是<strong>开漏输出 + 上拉电阻</strong>，这既是"线与"仲裁的基础，也是"线少但慢"的原因。</div>
+</div>
+<div class="deep-card">
+<h4>总线仲裁与优先级</h4>
+<p>当多个设备争用总线时，需要仲裁。AMBA 总线用固定优先级或轮转等方式，保证同一时刻只有一个主设备占用总线。</p>
+<div class="original"><span class="label">教材原文对照</span><p>总线仲裁解决多个主设备同时请求占用总线的问题，确保任一时刻只有一个主设备控制总线。</p><div class="src">—— 第 6 章 总线技术</div></div>
+</div>`},
+{ch:'ch7', title:'第 7 章　深度精讲', html:`
+<div class="deep-card">
+<h4>异常向量表地址的完整计算</h4>
+<div class="kicker">为什么是 0x04、0x08、0x0C...</div>
+<div class="derive"><b>公式</b>：向量地址 = 异常编号 × 4。<br>复位(编号1) = 1×4 = 0x04；NMI(2) = 2×4 = 0x08；HardFault(3) = 3×4 = 0x0C；...<br>外部中断 16+ = (16+n)×4 = 0x40 起。</div>
+<p>0x00 被特殊保留给 <b>MSP 初始值</b>，所以向量从 0x04 开始。每个向量占 4 字节（一个 32 位地址）。</p>
+</div>
+<div class="deep-card">
+<h4>入栈顺序：为什么是这 8 个寄存器</h4>
+<div class="kicker">硬件自动压栈的精确顺序</div>
+<div class="derive"><b>入栈顺序</b>（从高地址到低地址依次压入）：<br>xPSR → PC → LR → R12 → R3 → R2 → R1 → R0。</div>
+<p>这 8 个寄存器是"调用者保存"的寄存器，中断处理程序可以直接使用而不必担心破坏。R4-R11 若中断服务程序要用，需自行保存（属于被调用者保存）。</p>
+<div class="err"><b>易错</b>：入栈是硬件自动的，但 R4-R11 不在自动入栈之列，中断服务程序里用了就要自己 PUSH/POP。</div>
+</div>
+<div class="deep-card">
+<h4>中断嵌套与尾链</h4>
+<p><strong>中断嵌套</strong>：高优先级中断能打断低优先级中断的执行（抢占）。NVIC 支持嵌套，优先级数值越小越高。</p>
+<p><strong>尾链（tail-chaining）</strong>：一个中断处理完，若还有挂起的中断，硬件直接切换到下一个中断的取向量，省去中间的"出栈再入栈"，加快连续中断处理。</p>
+<div class="original"><span class="label">教材原文对照</span><p>NVIC 支持中断嵌套和尾链机制，减少连续中断处理时的开销。</p><div class="src">—— 第 7 章 中断系统</div></div>
+</div>`},
+{ch:'ch8', title:'第 8 章　深度精讲', html:`
+<div class="deep-card">
+<h4>D/A 分辨率与满量程的精确计算</h4>
+<div class="kicker">分辨率公式的由来</div>
+<div class="derive"><b>公式</b>：分辨率 = 满量程 / (2ⁿ - 1)。<br>n 位 DAC 有 2ⁿ 个输出等级，相邻等级差 1 个 LSB（最低有效位）。<br>例：8 位、满量程 5V → 分辨率 = 5/(2⁸-1) = 5/255 ≈ 19.6mV。</div>
+<p>输出电压 V = 满量程 × 数字量/(2ⁿ-1)，与数字量严格<strong>线性</strong>。</p>
+<div class="err"><b>易错</b>：分母是 2ⁿ-1（不是 2ⁿ），因为满量程对应数字量 2ⁿ-1（全 1）。</div>
+</div>
+<div class="deep-card">
+<h4>逐次逼近式 ADC 的对分搜索详解</h4>
+<div class="kicker">SAR 如何快速找到结果</div>
+<div class="derive"><b>步骤</b>（8 位）：<br>1. 先试 10000000B（满量程一半），与输入比较：若输入大，保留最高位 1；否则清零。<br>2. 再试 x1000000B（四分之一位置），比较决定次高位。<br>3. 依次确定到最低位，共比较 8 次。</div>
+<p>每次比较都"对分"剩余区间，所以只需 n 次比较（n 为位数），远快于计数式（最多 2ⁿ 次）。这就是 SAR 快的原因。</p>
+</div>
+<div class="deep-card">
+<h4>串行通信的帧格式与波特率计算</h4>
+<p>异步串行通信的<strong>一帧</strong> = 起始位(1位0) + 数据位(5~9位) + 可选校验位 + 停止位(1~2位1)。</p>
+<div class="derive"><b>波特率与位时间</b>：波特率 9600 → 每 bit 时间 = 1/9600 ≈ 104μs。<br>传送 10 位一帧（1 起始 + 8 数据 + 1 停止）需 10/9600 ≈ 1.04ms。</div>
+<p>收发双方波特率必须一致，靠起始位的下降沿同步采样。</p>
+</div>`},
+];
+
+/* ================= 交互逻辑 ================= */
+const TYPE_NAME = { choice:'选择题', fill:'填空题', judge:'判断题', short:'简答题' };
+
+function loadProgress(){ try { return JSON.parse(localStorage.getItem('weiji_progress') || '{}'); } catch(e){ return {}; } }
+function saveProgress(p){ localStorage.setItem('weiji_progress', JSON.stringify(p)); }
+let progress = loadProgress();  // { qidx: true(对) / false(错), wrong: [qidx...] }
+
+function buildNav(){
+  const nav = document.getElementById('mainNav');
+  const items = [
+    { key:'learn', label:'📖 学习', fn:()=>showSection('learn') },
+    { key:'quiz', label:'✏️ 题库', fn:()=>showSection('quiz') },
+    { key:'exam', label:'📜 真题', fn:()=>showSection('exam') },
+    { key:'note', label:'📝 我的笔记', fn:()=>showSection('note') },
+    { key:'wrong', label:'📕 错题本', fn:()=>showSection('wrong') },
+  ];
+  nav.innerHTML = items.map(it => `<button id="nav-${it.key}" onclick="showSection('${it.key}')">${it.label}</button>`).join('');
+}
+
+function showSection(key){
+  ['learn','quiz','exam','note','wrong'].forEach(k => document.getElementById('sec-'+k).classList.toggle('active', k===key));
+  document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-'+key).classList.add('active');
+  if(key==='learn') renderLearn();
+  if(key==='quiz') renderQuiz();
+  if(key==='exam') renderExam();
+  if(key==='note') renderNoteBook();
+  if(key==='wrong') renderWrongBook();
+}
+
+let currentLevel = 'card';  // 'card' | 'detail' | 'deep'
+
+const LEVEL_META = {
+  card:   { label:'① 速记卡',   hint:'最简版 · 考前快速背结论，一页扫完' },
+  detail: { label:'② 知识详解', hint:'中等详细 · 讲清原理、公式来源和易错点' },
+  deep:   { label:'③ 深度精讲', hint:'最详细 · 完整推导 + 示例 + 教材原文对照' },
+};
+
+function renderLearn(){
+  // 档位切换器
+  const tabs = document.getElementById('levelTabs');
+  tabs.innerHTML = Object.keys(LEVEL_META).map(k =>
+    `<button class="level-tab ${k===currentLevel?'active':''}" onclick="switchLevel('${k}')">${LEVEL_META[k].label}</button>`
+  ).join('');
+  document.getElementById('levelHint').textContent = '当前：' + LEVEL_META[currentLevel].label + ' —— ' + LEVEL_META[currentLevel].hint;
+  renderLearnContent();
+}
+
+function switchLevel(k){
+  currentLevel = k;
+  renderLearn();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderLearnContent(){
+  const box = document.getElementById('learnContent');
+  if(currentLevel === 'card'){
+    box.innerHTML = NOTES.map(n => `<h2 class="chapter">${n.title}</h2>${n.html}`).join('');
+  } else if(currentLevel === 'detail'){
+    box.innerHTML = DETAILS.map(d => `<h2 class="chapter">${d.title}</h2>${d.html}</div>`).join('');
+  } else {
+    box.innerHTML = DEEP.map(d => `<h2 class="chapter">${d.title}</h2>${d.html}</div>`).join('');
+  }
+  injectNotes();
+}
+
+// ================= 笔记系统 =================
+let NOTE_MODE = 'inline';  // 'inline' 就地展开 | 'float' 悬浮面板
+
+function loadNotes(){
+  try { return JSON.parse(localStorage.getItem('weiji_notes') || '{}'); }
+  catch(e){ return {}; }
+}
+function saveNotesToStore(store){
+  try { localStorage.setItem('weiji_notes', JSON.stringify(store)); } catch(e){}
+}
+let NOTES_STORE = loadNotes();
+
+// 找到某张卡片所属的章节 id（向上查找最近的 chapter 标题）
+function cardChapterKey(card){
+  let el = card;
+  while(el && el !== document.body){
+    if(el.classList && el.classList.contains('chapter')) return el.textContent.trim();
+    el = el.previousElementSibling;
+  }
+  return '';
+}
+
+// 为某张卡片生成笔记 key
+function noteKeyFor(card, idx){
+  const chKey = cardChapterKey(card) || ('unknown_'+idx);
+  return currentLevel + '::' + chKey + '::' + idx;
+}
+
+// 注入笔记按钮到每张卡片
+function injectNotes(){
+  const box = document.getElementById('learnContent');
+  const cards = box.querySelectorAll('.card, .detail-card, .deep-card');
+  cards.forEach((card, idx) => {
+    // 避免重复注入
+    if(card.querySelector('.note-btn')) return;
+    const key = noteKeyFor(card, idx);
+    const hasNote = NOTES_STORE[key] && NOTES_STORE[key].text && NOTES_STORE[key].text.trim();
+    const btn = document.createElement('button');
+    btn.className = 'note-btn' + (hasNote ? ' has' : '');
+    btn.innerHTML = (hasNote ? '📝 已记笔记' : '📝 记笔记');
+    btn.onclick = () => toggleNote(key, card, idx, btn);
+    card.appendChild(btn);
+  });
+}
+
+function toggleNote(key, card, idx, btn){
+  if(NOTE_MODE === 'float'){
+    openNoteFloat(key, card);
+    return;
+  }
+  // 就地展开模式
+  let editor = card.querySelector('.card-note');
+  if(!editor){
+    editor = document.createElement('div');
+    editor.className = 'card-note';
+    editor.innerHTML = `
+      <textarea placeholder="在这里写下你的笔记..."></textarea>
+      <div class="n-actions">
+        <button class="n-save">保存</button>
+        <button class="n-del">删除</button>
+        <span class="n-hint">笔记自动保存在本机浏览器</span>
+      </div>`;
+    editor.querySelector('textarea').value = (NOTES_STORE[key] && NOTES_STORE[key].text) || '';
+    editor.querySelector('.n-save').onclick = () => {
+      const text = editor.querySelector('textarea').value;
+      saveNote(key, card, text, btn);
+    };
+    editor.querySelector('.n-del').onclick = () => {
+      deleteNote(key, card, btn);
+    };
+    card.appendChild(editor);
+  }
+  editor.classList.toggle('open');
+}
+
+function saveNote(key, card, text, btn){
+  if(!text.trim()){
+    deleteNote(key, card, btn);
+    return;
+  }
+  NOTES_STORE[key] = { text: text.trim(), time: Date.now() };
+  saveNotesToStore(NOTES_STORE);
+  if(btn){ btn.className = 'note-btn has'; btn.innerHTML = '📝 已记笔记'; }
+  const editor = card.querySelector('.card-note');
+  if(editor) editor.classList.remove('open');
+}
+
+function deleteNote(key, card, btn){
+  delete NOTES_STORE[key];
+  saveNotesToStore(NOTES_STORE);
+  if(btn){ btn.className = 'note-btn'; btn.innerHTML = '📝 记笔记'; }
+  const editor = card.querySelector('.card-note');
+  if(editor){ editor.classList.remove('open'); editor.querySelector('textarea').value = ''; }
+}
+
+// ---- 悬浮面板模式 ----
+let floatNoteKey = null;
+function openNoteFloat(key, card){
+  floatNoteKey = key;
+  const chKey = cardChapterKey(card);
+  document.getElementById('noteFloatSub').textContent = '章节：' + chKey + ' · ' + LEVEL_META[currentLevel].label;
+  document.getElementById('noteFloatText').value = (NOTES_STORE[key] && NOTES_STORE[key].text) || '';
+  document.getElementById('noteFloat').classList.add('open');
+  document.getElementById('noteFloatText').focus();
+}
+function closeNoteFloat(){ document.getElementById('noteFloat').classList.remove('open'); floatNoteKey = null; }
+function saveNoteFloat(){
+  if(!floatNoteKey) return;
+  const text = document.getElementById('noteFloatText').value;
+  if(!text.trim()){ deleteNoteFloat(); return; }
+  NOTES_STORE[floatNoteKey] = { text: text.trim(), time: Date.now() };
+  saveNotesToStore(NOTES_STORE);
+  closeNoteFloat();
+  injectNotes(); // 刷新按钮状态
+}
+function deleteNoteFloat(){
+  if(!floatNoteKey) return;
+  delete NOTES_STORE[floatNoteKey];
+  saveNotesToStore(NOTES_STORE);
+  closeNoteFloat();
+  injectNotes();
+}
+
+// ---- 我的笔记汇总页 ----
+function renderNoteBook(){
+  const box = document.getElementById('noteContainer');
+  const entries = Object.entries(NOTES_STORE).filter(([k,v]) => v && v.text && v.text.trim());
+  if(entries.length === 0){
+    box.innerHTML = `<p style="color:var(--muted); text-align:center; padding:40px 0;">还没有笔记。去「学习」页，在知识点卡片旁点「📝 记笔记」即可。</p>`;
+    return;
+  }
+  entries.sort((a,b) => (b[1].time||0) - (a[1].time||0));
+  box.innerHTML = entries.map(([key, val]) => {
+    // key 格式: level::chapter::idx
+    const parts = key.split('::');
+    const level = parts[0] || '';
+    const chapter = parts[1] || '';
+    const levelLabel = LEVEL_META[level] ? LEVEL_META[level].label : level;
+    const timeStr = val.time ? new Date(val.time).toLocaleString('zh-CN') : '';
+    return `<div class="note-item">
+      <div class="ni-head">
+        <span class="ni-tag">${chapter}</span>
+        <span class="ni-tag">${levelLabel}</span>
+        <span class="ni-time">${timeStr}</span>
+      </div>
+      <div class="ni-body">${escapeHtml(val.text)}</div>
+      <span class="ni-jump" onclick="jumpToNote('${escapeAttr(level)}','${escapeAttr(chapter)}')">↩ 跳回该知识点</span>
+    </div>`;
+  }).join('');
+}
+
+function jumpToNote(level, chapter){
+  currentLevel = level;
+  showSection('learn');
+  renderLearn();
+  // 滚动到对应章节
+  const h2s = document.querySelectorAll('#learnContent .chapter');
+  for(const h of h2s){
+    if(h.textContent.trim() === chapter){
+      h.scrollIntoView({ behavior:'smooth', block:'start' });
+      break;
+    }
+  }
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return String(s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function exportNotes(){
+  const entries = Object.entries(NOTES_STORE).filter(([k,v]) => v && v.text && v.text.trim());
+  if(entries.length === 0){ alert('还没有笔记可导出'); return; }
+  let md = '# 我的微机原理笔记\n\n';
+  entries.sort((a,b)=>a[0].localeCompare(b[0]));
+  entries.forEach(([key, val]) => {
+    const parts = key.split('::');
+    const chapter = parts[1] || '';
+    const level = LEVEL_META[parts[0]] ? LEVEL_META[parts[0]].label : parts[0];
+    md += `## ${chapter}（${level}）\n\n${val.text}\n\n`;
+  });
+  const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '微机原理笔记.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function clearAllNotes(){
+  if(!confirm('确定清空全部笔记吗？此操作不可恢复。')) return;
+  NOTES_STORE = {};
+  saveNotesToStore(NOTES_STORE);
+  renderNoteBook();
+}
+
+function switchNoteMode(mode){
+  NOTE_MODE = mode;
+  try { localStorage.setItem('weiji_note_mode', mode); } catch(e){}
+  // 刷新切换按钮高亮
+  document.querySelectorAll('.note-mode-switch button').forEach(b => b.classList.remove('active'));
+  const btns = document.querySelectorAll('.note-mode-switch button');
+  btns.forEach(b => { if(b.dataset.mode === mode) b.classList.add('active'); });
+  renderLearnContent();
+}
+
+function gotoQuiz(ch){
+  // 从学习页跳转到对应章节的题库
+  currentQuizCh = ch;
+  showSection('quiz');
+  renderQuiz();
+  window.scrollTo({top:0});
+}
+
+let currentQuizCh = 'all';  // 当前题库选中的章节
+
+function renderQuiz(random){
+  const typeSel = document.getElementById('quizType');
+  // 渲染章目标签
+  const tabs = document.getElementById('quizChTabs');
+  const totalByCh = { all: QUESTIONS.length };
+  CHAPTERS.forEach(c => { totalByCh[c.id] = QUESTIONS.filter(q=>q.ch===c.id).length; });
+  tabs.innerHTML = ['all', ...CHAPTERS.map(c=>c.id)].map(id => {
+    const label = id==='all' ? '全部' : CHAPTERS.find(c=>c.id===id).short;
+    return `<button class="ch-tab ${id===currentQuizCh?'active':''}" onclick="setQuizCh('${id}')">${label}<span class="cnt">${totalByCh[id]}</span></button>`;
+  }).join('');
+
+  let qs = QUESTIONS.slice();
+  if(currentQuizCh !== 'all') qs = qs.filter(q=>q.ch===currentQuizCh);
+  if(typeSel.value !== 'all') qs = qs.filter(q=>q.type===typeSel.value);
+  if(random) qs = qs.sort(()=>Math.random()-0.5);
+
+  const container = document.getElementById('quizContainer');
+  const hint = document.getElementById('quizHint');
+  const doneCnt = Object.keys(progress).filter(k=>!String(k).startsWith('w')).length;
+  hint.textContent = `共 ${qs.length} 题 · 已做 ${doneCnt} 题`;
+
+  // 进度条：当前章节完成度
+  const total = qs.length;
+  let done = 0;
+  qs.forEach(q => { const id = qIdx(q); if(progress[id] !== undefined && progress[id]!=='viewed') done++; });
+  document.getElementById('quizProgress').style.width = (total>0 ? Math.round(done/total*100) : 0) + '%';
+
+  container.innerHTML = qs.map((q, idx) => renderQuestion(q, idx)).join('');
+}
+
+function setQuizCh(id){
+  currentQuizCh = id;
+  renderQuiz();
+}
+
+function qIdx(q){
+  // 用题目对象在 QUESTIONS 中的索引作为唯一 id
+  return QUESTIONS.indexOf(q);
+}
+
+function renderQuestion(q, displayIdx){
+  const id = qIdx(q);
+  const p = progress[id];
+  let body = '';
+  if(q.type === 'choice'){
+    body = `<div class="q-options">` + q.opts.map((o,i)=>{
+      let cls = '';
+      if(p !== undefined){ if(i===q.ans) cls='correct'; else if(i===p) cls='wrong'; }
+      const checked = (p===i) ? 'checked' : '';
+      const disabled = (p!==undefined) ? 'disabled' : '';
+      return `<label class="${cls}"><input type="radio" name="q${displayIdx}" value="${i}" ${checked} ${disabled} onclick="answerChoice(${id}, ${i}, this)">${o}</label>`;
+    }).join('') + `</div>`;
+  } else if(q.type === 'judge'){
+    body = `<div class="q-options">` + ['正确','错误'].map((o,i)=>{
+      const val = !i; // 正确=true, 错误=false
+      let cls = '';
+      if(p !== undefined){ if(val===q.ans) cls='correct'; else if(val===p) cls='wrong'; }
+      const checked = (p===val) ? 'checked' : '';
+      const disabled = (p!==undefined) ? 'disabled' : '';
+      return `<label class="${cls}"><input type="radio" name="q${displayIdx}" value="${val}" ${checked} ${disabled} onclick="answerChoice(${id}, ${val}, this)">${o}</label>`;
+    }).join('') + `</div>`;
+  } else if(q.type === 'fill'){
+    body = `<input class="fill-input" id="fill${id}" placeholder="输入答案..." ${p!==undefined?'disabled':''} value="${p!==undefined&&typeof p==='string'?p:''}">
+      <button class="btn primary" onclick="answerFill(${id})" ${p!==undefined?'disabled':''}>核对</button>`;
+  } else if(q.type === 'short'){
+    body = `<button class="btn primary" onclick="revealAnswer(${id})">查看参考答案</button>
+      <div class="answer-reveal" id="reveal${id}"><b>参考答案：</b>${q.ans}</div>`;
+  }
+
+  let feedback = '';
+  if(p !== undefined && q.type !== 'short'){
+    const isRight = (q.type==='fill') ? (p===true) : (p===q.ans);
+    if(isRight) feedback = `<div class="feedback correct">✅ 回答正确</div>`;
+    else feedback = `<div class="feedback wrong">❌ 回答错误</div>`;
+  }
+
+  return `<div class="question" id="question-${id}">
+    <div class="q-head">
+      <span class="q-type ${q.type}">${TYPE_NAME[q.type]}</span>
+      <span style="color:var(--muted);font-size:12px;">${CHAPTERS.find(c=>c.id===q.ch).short}</span>
+      <span class="ask-ai" onclick="askAIQuestion(${id})">🤖 问 AI</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    ${body}
+    ${feedback}
+    <div class="explain" style="display:${p!==undefined?'block':'none'};"><b>解析：</b>${q.explain}</div>
+  </div>`;
+}
+
+// 题目一键提问：把题目+选项+解析发给AI
+function askAIQuestion(id){
+  const q = QUESTIONS[id];
+  if(!q) return;
+  const chName = CHAPTERS.find(c=>c.id===q.ch)?.name || '';
+  let prompt = `【${chName} · ${TYPE_NAME[q.type]}】\n题目：${q.q}`;
+  if(q.type==='choice' && q.opts){
+    prompt += '\n选项：' + q.opts.map((o,i)=>String.fromCharCode(65+i)+'. '+o).join('　');
+  }
+  if(q.type==='judge') prompt += '\n（判断题：正确/错误）';
+  if(q.type==='fill') prompt += '\n（填空题）';
+  prompt += '\n\n请帮我讲解这道题：① 考点是什么 ② 正确思路 ③ 为什么其他选项/答案不对 ④ 涉及的知识点总结。请结合《微机原理与接口技术》ARM Cortex-M4 教材内容讲解。';
+  // 打开AI面板并填入问题
+  toggleAI(true);
+  document.getElementById('aiInput').value = prompt;
+  // 聚焦输入框让用户可以直接发送或修改
+  document.getElementById('aiInput').focus();
+}
+
+function answerChoice(id, val, el){
+  if(progress[id] !== undefined) return;
+  const q = QUESTIONS[id];
+  const isRight = (val === q.ans);
+  progress[id] = val; // 存用户选择（choice/judge 存所选值）
+  if(!isRight) { if(!progress.wrong) progress.wrong=[]; progress.wrong.push(id); }
+  saveProgress(progress);
+  renderQuiz();
+  updateStats();
+}
+
+function answerFill(id){
+  const q = QUESTIONS[id];
+  const input = document.getElementById('fill'+id);
+  const val = input.value.trim();
+  const isRight = (val.toLowerCase() === q.ans.toLowerCase());
+  progress[id] = isRight;
+  if(!isRight) { if(!progress.wrong) progress.wrong=[]; progress.wrong.push(id); }
+  saveProgress(progress);
+  renderQuiz();
+  updateStats();
+}
+
+function revealAnswer(id){
+  const el = document.getElementById('reveal'+id);
+  el.classList.toggle('show');
+  // 简答题不判分，只记录已查看
+  if(progress[id] === undefined){ progress[id] = 'viewed'; saveProgress(progress); updateStats(); }
+}
+
+function showWrongBook(){
+  showSection('wrong');
+}
+
+function renderWrongBook(){
+  const box = document.getElementById('wrongContainer');
+  const wrong = progress.wrong || [];
+  if(wrong.length === 0){
+    box.innerHTML = '<div class="card"><p style="color:var(--muted)">🎉 暂无错题，继续加油！</p></div>';
+    return;
+  }
+  const qs = wrong.map(id => QUESTIONS[id]).filter(Boolean);
+  box.innerHTML = `<p style="color:var(--muted)">共 ${qs.length} 道错题</p>` + qs.map((q,i)=>`
+    <div class="question">
+      <div class="q-head"><span class="q-type ${q.type}">${TYPE_NAME[q.type]}</span><span style="color:var(--muted);font-size:12px;">${CHAPTERS.find(c=>c.id===q.ch).short}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="answer-reveal show"><b>正确答案：</b>${q.type==='choice' ? q.opts[q.ans] : q.type==='judge' ? (q.ans?'正确':'错误') : q.ans}</div>
+      <div class="explain"><b>解析：</b>${q.explain}</div>
+    </div>`).join('');
+}
+
+function updateStats(){
+  const total = QUESTIONS.length;
+  const doneIds = Object.keys(progress).filter(k => k!=='wrong' && progress[k]!=='viewed');
+  const done = doneIds.length;
+  const correct = doneIds.filter(k => progress[k]===true).length;
+  const wrongCnt = (progress.wrong||[]).length;
+  const rate = done>0 ? Math.round(correct/done*100) : 0;
+  document.getElementById('statsBox').innerHTML = `
+    <div class="stat"><div class="num">${total}</div><div class="lbl">总题数</div></div>
+    <div class="stat"><div class="num">${done}</div><div class="lbl">已做</div></div>
+    <div class="stat"><div class="num">${rate}%</div><div class="lbl">正确率</div></div>
+    <div class="stat"><div class="num">${wrongCnt}</div><div class="lbl">错题</div></div>`;
+}
+
+function resetProgress(){
+  if(confirm('确定要清空所有学习进度和错题本吗？此操作不可恢复。')){
+    progress = {};
+    saveProgress(progress);
+    renderQuiz();
+    updateStats();
+  }
+}
+
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? '' : 'dark';
+  if(next) document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  document.getElementById('themeBtn').textContent = next ? '☀️' : '🌙';
+  try { localStorage.setItem('weiji_theme', next); } catch(e){}
+}
+
+/* ================= AI 答疑逻辑 ================= */
+// 存储结构：localStorage 键 'weiji_ai' = { cfg:{base,key,model,system}, sessions:[{id,title,msgs:[{role,content,think?}]}], curId }
+const AI_PRESETS = {
+  deepseek: { base:'https://api.deepseek.com/v1', model:'deepseek-chat' },
+  qwen:     { base:'https://dashscope.aliyuncs.com/compatible-mode/v1', model:'qwen-plus' },
+  zhipu:    { base:'https://open.bigmodel.cn/api/paas/v4', model:'glm-4-flash' },
+  moonshot: { base:'https://api.moonshot.cn/v1', model:'moonshot-v1-8k' },
+  openai:   { base:'https://api.openai.com/v1', model:'gpt-4o-mini' },
+};
+const AI_CTX_LIMIT = 20; // 发送最近20条消息给模型
+
+// 教材知识库（田辉《微机原理与接口技术》第四版 ARM Cortex-M4 核心要点，注入系统提示词）
+const KNOWLEDGE_BASE = `你是《微机原理与接口技术》课程的助教，学生正在学习田辉主编的教材（第四版，高等教育出版社，基于 ARM Cortex-M4 / STM32F407）。以下是该教材的核心知识要点，请在回答时结合这些内容：
+
+【第1章 数制与编码】数制转换（除2取余、4位一组转十六进制）；补码=反码+1，8位补码范围-128~+127，补码0唯一、减法变加法；冯·诺依曼结构（存储程序）；CISC(指令多、变长,x86) vs RISC(指令少、定长、Load/Store,ARM)。
+
+【第2章 ARM编程模型】Cortex-M4寄存器：R0-R12通用、R13(SP,分MSP/PSP两个)、R14(LR,存返回地址)、R15(PC,读返回当前地址+4,流水线导致)；xPSR=APSR+IPSR+EPSR，标志位N(负)/Z(零)/C(进位,减法无借位=1)/V(溢出)/Q(饱和)；特殊寄存器PRIMASK/FAULTMASK/BASEPRI/CONTROL；工作模式线程/处理，复位后特权线程+Thumb+MSP。
+
+【第3章 指令系统】7种寻址方式：立即、寄存器直接、寄存器移位、寄存器间接、基址变址、多寄存器、堆栈；5种移位LSL(左移×2)/LSR(逻辑右移)/ASR(算术右移补符号位)/ROR/RRX；核心指令MOV/LDR/STR/ADD/SUB/MUL/AND/ORR/EOR/BIC/CMP/B/BL/BX；Load/Store结构(运算只能在寄存器，访存只能LDR/STR)；加S后缀才更新标志位。
+
+【第4章 汇编程序】程序以段为单位(AREA定义)，伪指令AREA/EQU/DCD/SPACE/ENTRY；四种结构顺序/选择/循环/子程序；BL调用(返回地址存LR)+BX LR返回；AAPCS(前4参数R0-R3，返回R0)。
+
+【第5章 存储器】SRAM(快、不刷新、cache) vs DRAM(慢、需刷新、主存) vs ROM/Flash(非易失)；STM32存储映射(代码0x00000000、SRAM 0x20000000、外设0x40000000、外部RAM 0x60000000、系统0xE0000000)；位带操作(SRAM别名0x22000000、外设别名0x42000000)。
+
+【第6章 总线】AMBA总线(AHB高性能、APB低功耗慢外设、AXI)；SPI(4线SCLK/MOSI/MISO/SS,全双工,快,无地址靠片选,无ACK)；I2C(2线SDA/SCL,半双工,慢,7位地址,有ACK,多主机仲裁)。
+
+【第7章 中断系统】异常向量表(复位0x04、NMI 0x08、HardFault 0x0C、SVCall 0x2C、PendSV 0x38、SysTick 0x3C、外部中断0x40起)；0x00存MSP初值；优先级数值越小越高，复位/NMI/HardFault固定不可编程；中断响应入栈(硬件自动压xPSR/PC/LR/R12/R3-R0共8个寄存器)→取向量→出栈。
+
+【第8章 接口技术】I/O编址(ARM统一编址,x86独立编址)；串行通信单工/半双工/全双工，波特率=每秒bit数；GPIO工作模式；定时器(预分频器+计数器+时间常数寄存器,自动重装载)；D/A分辨率=1/(2ⁿ-1)，输出与数字量成正比；A/D(计数式慢、逐次逼近SAR快,对分搜索)。
+
+请用通俗易懂的语言讲解，多举例子，重点说明考试易错点。`;
+
+function buildSystemPrompt(){
+  const parts = [KNOWLEDGE_BASE];
+  if(AI.cfg.system && AI.cfg.system.trim()){
+    parts.push('【用户附加要求】' + AI.cfg.system.trim());
+  }
+  return parts.join('\n\n');
+}
+
+let AI = loadAI();
+function loadAI(){
+  try { const d = JSON.parse(localStorage.getItem('weiji_ai')||'null'); if(d) return d; } catch(e){}
+  const id = 's_' + Date.now();
+  return { cfg:{ base:'', key:'', model:'', system:'' }, sessions:[{ id, title:'新会话', msgs:[] }], curId:id };
+}
+function saveAI(){ try { localStorage.setItem('weiji_ai', JSON.stringify(AI)); } catch(e){} }
+function curSession(){ return AI.sessions.find(s=>s.id===AI.curId) || AI.sessions[0]; }
+
+function toggleAI(open){
+  document.getElementById('aiPanel').classList.toggle('open', open);
+  document.getElementById('aiBackdrop').classList.toggle('show', open);
+  if(open) renderSessions();
+}
+
+// 拖拽调节 AI 面板宽度
+(function initAIResizer(){
+  const panel = document.getElementById('aiPanel');
+  const handle = document.getElementById('aiResizer');
+  // 恢复上次保存的宽度
+  try {
+    const saved = parseFloat(localStorage.getItem('weiji_ai_width'));
+    if(saved && saved >= 280 && saved <= 1200) panel.style.width = saved + 'px';
+  } catch(e){}
+
+  let dragging = false;
+  handle.addEventListener('mousedown', function(e){
+    e.preventDefault();
+    dragging = true;
+    handle.classList.add('dragging');
+    document.body.classList.add('ai-resizing');
+  });
+  document.addEventListener('mousemove', function(e){
+    if(!dragging) return;
+    // 面板贴右边缘，宽度 = 视口宽度 - 鼠标X
+    let w = window.innerWidth - e.clientX;
+    if(w < 280) w = 280;
+    if(w > window.innerWidth * 0.94) w = window.innerWidth * 0.94;
+    panel.style.width = w + 'px';
+  });
+  document.addEventListener('mouseup', function(){
+    if(!dragging) return;
+    dragging = false;
+    handle.classList.remove('dragging');
+    document.body.classList.remove('ai-resizing');
+    try { localStorage.setItem('weiji_ai_width', panel.style.width.replace('px','')); } catch(e){}
+  });
+})();
+
+function openAICfg(){
+  document.getElementById('cfgBase').value = AI.cfg.base || '';
+  document.getElementById('cfgKey').value = AI.cfg.key || '';
+  document.getElementById('cfgModel').value = AI.cfg.model || '';
+  document.getElementById('cfgSystem').value = AI.cfg.system || '';
+  document.getElementById('aiCfg').classList.add('open');
+}
+function closeAICfg(){ document.getElementById('aiCfg').classList.remove('open'); }
+
+function fillPreset(k){
+  const p = AI_PRESETS[k];
+  document.getElementById('cfgBase').value = p.base;
+  document.getElementById('cfgModel').value = p.model;
+  // 只填 base 和 model，key 让用户自己填
+}
+
+function saveAICfg(){
+  AI.cfg = {
+    base: document.getElementById('cfgBase').value.trim(),
+    key: document.getElementById('cfgKey').value.trim(),
+    model: document.getElementById('cfgModel').value.trim(),
+    system: document.getElementById('cfgSystem').value.trim(),
+  };
+  saveAI();
+  closeAICfg();
+  renderSessions();
+  appendMsg('ai', '✅ 设置已保存。现在可以开始提问了。');
+}
+
+function newSession(){
+  const id = 's_' + Date.now();
+  AI.sessions.unshift({ id, title:'新会话', msgs:[] });
+  AI.curId = id;
+  saveAI();
+  renderSessions();
+  renderMsgs();
+}
+
+function switchSession(id){
+  AI.curId = id;
+  saveAI();
+  renderSessions();
+  renderMsgs();
+}
+
+function clearSession(){
+  const s = curSession();
+  if(s.msgs.length === 0) return;
+  if(confirm('确定清空当前会话的所有对话记录吗？')){
+    s.msgs = [];
+    s.title = '新会话';
+    saveAI();
+    renderSessions();
+    renderMsgs();
+  }
+}
+
+function deleteSession(id, ev){
+  ev.stopPropagation();
+  const s = AI.sessions.find(x=>x.id===id);
+  if(!s) return;
+  const name = s.title || '新会话';
+  const tip = s.msgs.length ? `（含 ${s.msgs.length} 条消息）` : '';
+  if(!confirm(`确定删除会话「${name}」${tip}吗？此操作不可恢复。`)) return;
+  AI.sessions = AI.sessions.filter(x=>x.id!==id);
+  // 如果删的是当前会话，切到第一个；若已无会话则新建一个
+  if(AI.curId === id){
+    if(AI.sessions.length === 0){
+      AI.sessions.push({ id:'s_'+Date.now(), title:'新会话', msgs:[] });
+    }
+    AI.curId = AI.sessions[0].id;
+  }
+  saveAI();
+  renderSessions();
+  renderMsgs();
+}
+
+function renderSessions(){
+  const box = document.getElementById('aiSessions');
+  box.innerHTML = AI.sessions.map(s =>
+    `<button class="sess ${s.id===AI.curId?'active':''}" onclick="switchSession('${s.id}')">${s.title||'新会话'}` +
+    `<span class="sess-del" onclick="deleteSession('${s.id}', event)" title="删除会话">✕</span></button>`
+  ).join('') + `<button class="sess add" onclick="newSession()">＋ 新建</button>`;
+}
+
+function renderMsgs(){
+  const box = document.getElementById('aiMsgs');
+  const s = curSession();
+  if(!s || s.msgs.length === 0){
+    box.innerHTML = `<div class="msg ai" style="align-self:center;text-align:center;color:var(--muted);border:none;background:none;">
+      👋 你好，我是你的微机原理 AI 助教。<br>先点右上角 ⚙️ 配置你的 API Key，然后就可以问我任何关于 ARM / Cortex-M4 / 微机原理的问题了。
+    </div>`;
+    return;
+  }
+  box.innerHTML = s.msgs.map(m => renderMsgHTML(m)).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderMsgHTML(m){
+  if(m.role === 'user'){
+    return `<div class="msg user">${esc(m.content)}</div>`;
+  } else if(m.role === 'err'){
+    return `<div class="msg err">⚠️ ${esc(m.content)}</div>`;
+  } else {
+    const think = m.think ? `<div class="think">💭 ${esc(m.think)}</div>` : '';
+    const src = m.model ? `<span class="src">模型：${esc(m.model)}</span>` : '';
+    return `<div class="msg ai">${think}${esc(m.content)}${src}</div>`;
+  }
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function appendMsg(role, content, extra){
+  const s = curSession();
+  const m = { role, content };
+  if(extra) Object.assign(m, extra);
+  s.msgs.push(m);
+  // 自动更新会话标题（取第一条用户消息前15字）
+  if(role==='user' && (!s.title || s.title==='新会话')){
+    s.title = content.slice(0,15);
+  }
+  saveAI();
+  renderSessions();
+  renderMsgs();
+  return m;
+}
+
+function isConfigured(){
+  return AI.cfg.base && AI.cfg.key && AI.cfg.model;
+}
+
+async function sendAI(){
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if(!text) return;
+  if(!isConfigured()){
+    appendMsg('err', '请先点击右上角 ⚙️ 配置 API（接口地址 / Key / 模型名）。');
+    openAICfg();
+    return;
+  }
+  input.value = '';
+  appendMsg('user', text);
+
+  // 构造消息：系统提示 + 最近N条历史 + 当前
+  const s = curSession();
+  const msgs = [];
+  msgs.push({ role:'system', content: buildSystemPrompt() });
+  // 取最近 AI_CTX_LIMIT 条（排除刚加的当前这条用户消息，用完整历史切片）
+  const history = s.msgs.filter(m=>m.role==='user'||m.role==='assistant').slice(-(AI_CTX_LIMIT));
+  history.forEach(m => msgs.push({ role: m.role==='user'?'user':'assistant', content: m.content }));
+
+  // 显示"输入中"占位
+  const s2 = curSession();
+  s2.msgs.push({ role:'assistant', content:'', pending:true });
+  saveAI();
+  renderMsgs();
+
+  const btn = document.getElementById('aiSend');
+  btn.disabled = true;
+
+  try {
+    const resp = await fetch(AI.cfg.base.replace(/\/$/,'') + '/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + AI.cfg.key,
+      },
+      body: JSON.stringify({
+        model: AI.cfg.model,
+        messages: msgs,
+        stream: true,
+      }),
+    });
+
+    if(!resp.ok){
+      let errText = '';
+      try { const e = await resp.json(); errText = e.error?.message || JSON.stringify(e); } catch(e){ errText = await resp.text(); }
+      throw new Error('HTTP ' + resp.status + '：' + errText.slice(0,300));
+    }
+
+    // 读取流
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let full = '';
+    let think = '';
+
+    while(true){
+      const { done, value } = await reader.read();
+      if(done) break;
+      buf += decoder.decode(value, { stream:true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for(const line of lines){
+        const t = line.trim();
+        if(!t.startsWith('data:')) continue;
+        const data = t.slice(5).trim();
+        if(data === '[DONE]') continue;
+        try {
+          const j = JSON.parse(data);
+          const delta = j.choices?.[0]?.delta;
+          if(!delta) continue;
+          if(delta.reasoning_content || delta.reasoning){ think += (delta.reasoning_content || delta.reasoning); }
+          if(delta.content){ full += delta.content; }
+        } catch(e){ /* 忽略非JSON行 */ }
+      }
+      // 实时更新最后一条消息
+      const cur = curSession();
+      const last = cur.msgs[cur.msgs.length-1];
+      if(last && last.pending){ last.content = full; last.think = think; last.role='assistant'; }
+      renderMsgs();
+    }
+
+    // 收尾：去掉 pending 标记，记录模型
+    const cur = curSession();
+    const last = cur.msgs[cur.msgs.length-1];
+    if(last){ last.pending = false; last.model = AI.cfg.model; if(!full) last.content = full || '(无内容返回)'; }
+    saveAI();
+    renderMsgs();
+  } catch(err){
+    // 移除 pending 占位，显示错误
+    const cur = curSession();
+    const last = cur.msgs[cur.msgs.length-1];
+    if(last && last.pending){ cur.msgs.pop(); }
+    appendMsg('err', '请求失败：' + err.message + '\n\n请检查：① 接口地址是否正确 ② Key 是否有效 ③ 模型名是否可用 ④ 网络/跨域是否允许');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// 初始化
+(function init(){
+  // 恢复主题
+  try { if(localStorage.getItem('weiji_theme')==='dark'){ document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeBtn').textContent='☀️'; } } catch(e){}
+  // 恢复笔记展示模式
+  try {
+    const savedMode = localStorage.getItem('weiji_note_mode');
+    if(savedMode === 'inline' || savedMode === 'float') NOTE_MODE = savedMode;
+  } catch(e){}
+  document.querySelectorAll('.note-mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === NOTE_MODE));
+  buildNav();
+  renderLearn();
+  updateStats();
+  renderSessions();
+  renderMsgs();
+})();
+</script>
+</body>
+</html>
